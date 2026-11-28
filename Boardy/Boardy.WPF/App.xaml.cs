@@ -131,6 +131,7 @@ namespace Boardy.WPF
 
             services.AddScoped<IMatchRepository, MatchRepository>();
             services.AddScoped<IPlayerStatisticsRepository, PlayerStatisticsRepository>();
+            services.AddTransient<DeleteScoreTemplateUseCase>();
 
             ServiceProvider = services.BuildServiceProvider();
 

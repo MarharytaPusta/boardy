@@ -42,6 +42,11 @@ public class Game
             return false;
         }
 
+        if (_scoreTemplates.Count <= 1)
+        {
+            throw new InvalidOperationException("Гра повинна мати хоча б один шаблон підрахунку балів.");
+        }
+
         _scoreTemplates.Remove(template);
         return true;
     }
