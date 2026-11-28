@@ -217,13 +217,24 @@
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <TextBlock Text="Шаблони оцінювання" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,25"/>
+                    <TextBlock Text="Шаблони оцінювання" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,15"/>
 
-                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Auto" Margin="0,0,0,25">
+                    <TextBlock Grid.Row="1"
+                               Text="{Binding PopupErrorMessage}"
+                               Visibility="{Binding HasPopupError, Converter={StaticResource BoolToVis}}"
+                               Foreground="#FF5E5E"
+                               FontSize="16"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,15"/>
+
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Auto" Margin="0,0,0,25">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
 
                             <ItemsControl ItemsSource="{Binding PopupTemplates}">
@@ -266,6 +277,10 @@
                                                                       Command="{Binding Tag.EditScoreTemplateCommand, RelativeSource={RelativeSource AncestorType=MenuItem}}"
                                                                       CommandParameter="{Binding}"
                                                                       Foreground="Black" FontSize="16" FontWeight="DemiBold" MinWidth="180" Padding="10,6"/>
+                                                            <MenuItem Header="Видалити шаблон"
+                                                                      Command="{Binding Tag.DeleteScoreTemplateCommand, RelativeSource={RelativeSource AncestorType=MenuItem}}"
+                                                                      CommandParameter="{Binding}"
+                                                                      FontSize="16" FontWeight="DemiBold" MinWidth="180" Padding="10,6"/>
                                                         </MenuItem>
                                                     </Menu>
                                                 </Grid>
@@ -304,7 +319,7 @@
                         </StackPanel>
                     </ScrollViewer>
 
-                    <Button Grid.Row="2" Content="Закрити" Command="{Binding ClosePopupCommand}" Background="#FF5E5E" Foreground="White" FontSize="18" Padding="30,10" BorderThickness="0" HorizontalAlignment="Center"/>
+                    <Button Grid.Row="3" Content="Закрити" Command="{Binding ClosePopupCommand}" Background="#FF5E5E" Foreground="White" FontSize="18" Padding="30,10" BorderThickness="0" HorizontalAlignment="Center"/>
                 </Grid>
             </Border>
         </Grid>

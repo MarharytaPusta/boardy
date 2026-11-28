@@ -15,6 +15,7 @@ using System.Threading.Tasks;
 using System.Windows.Input;
 using Boardy.WPF.Messages;
 using Boardy.WPF.Statistics;
+using Boardy.Application.GameCatalog.ScoreTemplate;
 
 namespace Boardy.WPF.GameCatalog;
 
@@ -35,6 +36,7 @@ public partial class GameCatalogViewModel : ObservableObject
     private readonly GetGameDetailsUseCase _getGameDetailsUseCase;
     private readonly GetGamesStatisticsUseCase _getGamesStatisticsUseCase;
     private readonly DeleteGameUseCase _deleteGameUseCase;
+    private readonly DeleteScoreTemplateUseCase _deleteScoreTemplateUseCase;
     private readonly IDialogService _dialogService;
     private readonly ToggleGameStatusUseCase _toggleGameStatusUseCase;
     private readonly IUserSession _userSession;
@@ -61,6 +63,10 @@ public partial class GameCatalogViewModel : ObservableObject
 
     [ObservableProperty] private string _popupGamePlayers = string.Empty;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPopupError))]
+    private string _popupErrorMessage = string.Empty;
+
     [ObservableProperty] private ObservableCollection<ScoreTemplateDisplayModel> _popupTemplates = new();
 
     [ObservableProperty]
@@ -80,12 +86,15 @@ public partial class GameCatalogViewModel : ObservableObject
 
     public bool IsAdminMode => _userSession.IsAdminMode;
 
+    public bool HasPopupError => !string.IsNullOrWhiteSpace(PopupErrorMessage);
+
     public GameCatalogViewModel(
         GetGameCatalogUseCase getGameCatalogUseCase,
         GetGameDetailsUseCase getGameDetailsUseCase,
         GetGamesStatisticsUseCase getGamesStatisticsUseCase,
         ToggleGameStatusUseCase toggleGameStatusUseCase,
         DeleteGameUseCase deleteGameUseCase,
+        DeleteScoreTemplateUseCase deleteScoreTemplateUseCase,
         IDialogService dialogService,
         IUserSession userSession)
     {
@@ -94,6 +103,7 @@ public partial class GameCatalogViewModel : ObservableObject
         _getGamesStatisticsUseCase = getGamesStatisticsUseCase;
         _toggleGameStatusUseCase = toggleGameStatusUseCase;
         _deleteGameUseCase = deleteGameUseCase;
+        _deleteScoreTemplateUseCase = deleteScoreTemplateUseCase;
         _dialogService = dialogService;
         _userSession = userSession;
         ViewGameStatisticsCommand = new AsyncRelayCommand<GameCatalogListItem>(OpenGameStatisticsAsync);
@@ -270,6 +280,41 @@ public partial class GameCatalogViewModel : ObservableObject
 
         WeakReferenceMessenger.Default.Send(new Messages.NavigationMessage(editTemplateVm));
     }
+
+    private bool CanDeleteScoreTemplate(ScoreTemplateDisplayModel? selectedTemplate) =>
+        IsAdminMode && PopupTemplates.Count > 1;
+
+    [RelayCommand(CanExecute = nameof(CanDeleteScoreTemplate))]
+    private async Task DeleteScoreTemplateAsync(ScoreTemplateDisplayModel? selectedTemplate)
+    {
+        if (selectedTemplate is null)
+        {
+            return;
+        }
+
+        var isConfirmed = _dialogService.Confirm(
+            "Видалення шаблону",
+            $"Ви дійсно хочете видалити шаблон «{selectedTemplate.TemplateName}»?");
+
+        if (!isConfirmed)
+        {
+            return;
+        }
+
+        var result = await _deleteScoreTemplateUseCase.ExecuteAsync(
+            new DeleteScoreTemplateRequest(_currentPopupGameId, selectedTemplate.Id));
+
+        if (!result.IsSuccess)
+        {
+            PopupErrorMessage = result.ErrorMessage ?? "Не вдалося видалити шаблон.";
+            return;
+        }
+
+        PopupErrorMessage = string.Empty;
+        PopupTemplates.Remove(selectedTemplate);
+        DeleteScoreTemplateCommand.NotifyCanExecuteChanged();
+    }
+
 
 
     private static async Task OpenGameStatisticsAsync(GameCatalogListItem? selectedGame)
