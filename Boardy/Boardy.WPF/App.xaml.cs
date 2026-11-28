@@ -86,7 +86,6 @@ namespace Boardy.WPF
             services.AddTransient<DeletePlayerUseCase>();
 
             services.AddTransient<CreatePlayerViewModel>();
-            services.AddTransient<PlayersViewModel>();
             services.AddTransient<EditPlayerViewModel>();
             services.AddTransient<OverallRatingViewModel>();
             services.AddTransient<PlayerStatisticsViewModel>();
