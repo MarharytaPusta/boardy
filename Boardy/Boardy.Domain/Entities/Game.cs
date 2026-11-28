@@ -34,6 +34,18 @@ public class Game
         _scoreTemplates.Add(template);
     }
 
+    public bool RemoveScoreTemplate(Guid scoreTemplateId)
+    {
+        var template = _scoreTemplates.FirstOrDefault(t => t.Id == scoreTemplateId);
+        if (template is null)
+        {
+            return false;
+        }
+
+        _scoreTemplates.Remove(template);
+        return true;
+    }
+
 
     public void UpdateDetails(string name, string description, int minPlayers, int maxPlayers)
     {

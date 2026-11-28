@@ -91,5 +91,10 @@ public class MatchRepository : IMatchRepository
                     .GroupBy(gameId => gameId)
                     .ToDictionaryAsync(group => group.Key, group => group.Count());
     }
+
+    public async Task<bool> ExistsByScoreTemplateIdAsync(Guid scoreTemplateId)
+    {
+        return await _context.Matches.AnyAsync(match => match.ScoreTemplateId == scoreTemplateId);
+    }
 }
 
