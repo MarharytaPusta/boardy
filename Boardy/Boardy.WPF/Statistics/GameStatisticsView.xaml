@@ -272,7 +272,6 @@
                                     <TextBlock Grid.Column="1"
                                                Text="{Binding CriterionName}"
                                                FontSize="16"
-                                               FontWeight="SemiBold"
                                                VerticalAlignment="Center"
                                                TextWrapping="Wrap"
                                                Margin="0,0,12,0"
