@@ -132,6 +132,17 @@ public class GameRepository : IGameRepository
             entry.State = EntityState.Deleted;
         }
 
+        var orphanedTemplates = _context.ChangeTracker.Entries<Boardy.Domain.Entities.ScoreTemplate>()
+            .Where(e => e.State == EntityState.Modified &&
+                        e.Properties.Any(p => p.Metadata.IsForeignKey() && p.CurrentValue == null))
+            .ToList();
+
+        foreach (var entry in orphanedTemplates)
+        {
+            entry.State = EntityState.Deleted;
+        }
+
+
         await _context.SaveChangesAsync();
     }
 }

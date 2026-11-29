@@ -13,4 +13,6 @@ public interface IMatchRepository
     Task DeleteAsync(Match match);
 
     Task<IReadOnlyDictionary<Guid, int>> GetMatchesCountByGameAsync();
+
+    Task<bool> ExistsByScoreTemplateIdAsync(Guid scoreTemplateId);
 }
