@@ -1,5 +1,6 @@
 ﻿using Boardy.Application.Authentication.Admin;
 using Boardy.WPF.Authentication;
+using Boardy.WPF.DatabaseBackup;
 using Boardy.WPF.GameCatalog;
 using Boardy.WPF.Scoring;
 using Boardy.WPF.Statistics;
@@ -62,6 +63,18 @@ public partial class HomeViewModel : ObservableObject
         var matchHistoryViewModel = App.ServiceProvider.GetRequiredService<MatchHistoryViewModel>();
         await matchHistoryViewModel.LoadMatchesAsync();
         WeakReferenceMessenger.Default.Send(new Messages.NavigationMessage(matchHistoryViewModel));
+    }
+
+    [RelayCommand]
+    private void NavigateToDatabaseBackup()
+    {
+        if (!IsAdminMode)
+        {
+            return;
+        }
+
+        var databaseBackupViewModel = App.ServiceProvider.GetRequiredService<DatabaseBackupViewModel>();
+        WeakReferenceMessenger.Default.Send(new Messages.NavigationMessage(databaseBackupViewModel));
     }
 
     [RelayCommand]
