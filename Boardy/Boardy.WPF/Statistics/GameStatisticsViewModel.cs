@@ -21,11 +21,11 @@ public class GameStatisticsViewModel : ObservableObject
     private const string SortByBestScore = "Найкращим результатом";
 
     private readonly GetGameStatisticsUseCase _getGameStatisticsUseCase;
+    private readonly GetGameCriterionStatisticsUseCase _getGameCriterionStatisticsUseCase;
 
     private List<GamePlayerStatDto> _rawPlayers = new();
 
     private string _gameName = string.Empty;
-
     public string GameName
     {
         get => _gameName;
@@ -68,6 +68,21 @@ public class GameStatisticsViewModel : ObservableObject
 
     public bool HasError => !string.IsNullOrWhiteSpace(ErrorMessage);
 
+    private bool _isPlayersTabSelected = true;
+    public bool IsPlayersTabSelected
+    {
+        get => _isPlayersTabSelected;
+        set
+        {
+            if (SetProperty(ref _isPlayersTabSelected, value))
+            {
+                OnPropertyChanged(nameof(IsCriteriaTabSelected));
+            }
+        }
+    }
+
+    public bool IsCriteriaTabSelected => !IsPlayersTabSelected;
+
     public List<string> SortOptions { get; } = new()
     {
         SortByWins,
@@ -89,13 +104,22 @@ public class GameStatisticsViewModel : ObservableObject
     }
 
     public ObservableCollection<GamePlayerStatRowViewModel> Players { get; } = new();
+    public ObservableCollection<CriterionStatRowViewModel> Criteria { get; } = new();
+
+    public bool HasCriteria => Criteria.Count > 0;
 
     public ICommand BackCommand { get; }
+    public ICommand ShowPlayersTabCommand { get; }
+    public ICommand ShowCriteriaTabCommand { get; }
 
-    public GameStatisticsViewModel(GetGameStatisticsUseCase getGameStatisticsUseCase)
+    public GameStatisticsViewModel(GetGameStatisticsUseCase getGameStatisticsUseCase, GetGameCriterionStatisticsUseCase getGameCriterionStatisticsUseCase)
     {
         _getGameStatisticsUseCase = getGameStatisticsUseCase;
+        _getGameCriterionStatisticsUseCase = getGameCriterionStatisticsUseCase;
+
         BackCommand = new AsyncRelayCommand(NavigateBackAsync);
+        ShowPlayersTabCommand = new RelayCommand(() => IsPlayersTabSelected = true);
+        ShowCriteriaTabCommand = new RelayCommand(() => IsPlayersTabSelected = false);
     }
 
     private static async Task NavigateBackAsync()
@@ -109,15 +133,15 @@ public class GameStatisticsViewModel : ObservableObject
     {
         ErrorMessage = string.Empty;
 
-        var result = await _getGameStatisticsUseCase.ExecuteAsync(gameId, topResultsLimit: 3);
+        var statsResult = await _getGameStatisticsUseCase.ExecuteAsync(gameId, topResultsLimit: 3);
 
-        if (!result.IsSuccess || result.Data is null)
+        if (!statsResult.IsSuccess || statsResult.Data is null)
         {
-            ErrorMessage = result.ErrorMessage ?? "Не вдалося завантажити статистику гри.";
+            ErrorMessage = statsResult.ErrorMessage ?? "Не вдалося завантажити статистику гри.";
             return;
         }
 
-        var stats = result.Data;
+        var stats = statsResult.Data;
         GameName = stats.GameName;
         TotalPlayedMatches = stats.TotalPlayedMatches;
         _rawPlayers = stats.Players.ToList();
@@ -149,6 +173,43 @@ public class GameStatisticsViewModel : ObservableObject
 
         _rawPlayers = stats.Players.ToList();
         ApplySorting();
+
+        var criteriaResult = await _getGameCriterionStatisticsUseCase.ExecuteAsync(gameId);
+        Criteria.Clear();
+
+        if (criteriaResult.IsSuccess && criteriaResult.Data is not null)
+        {
+            int index = 1;
+            foreach (var item in criteriaResult.Data.Criteria)
+            {
+                string minSummary;
+                string maxSummary;
+
+                if (!item.HasResults || item.MinScore is null || item.MaxScore is null)
+                {
+                    minSummary = "немає даних";
+                    maxSummary = "немає даних";
+                }
+                else
+                {
+                    var minPlayersList = string.Join(", ", item.MinScorePlayers.Select(p =>
+                        FormatPlayerName(p.PlayerName, p.IsPlayerDeleted)));
+                    var maxPlayersList = string.Join(", ", item.MaxScorePlayers.Select(p =>
+                        FormatPlayerName(p.PlayerName, p.IsPlayerDeleted)));
+
+                    minSummary = $"{item.MinScore} ({minPlayersList})";
+                    maxSummary = $"{item.MaxScore} ({maxPlayersList})";
+                }
+
+                Criteria.Add(new CriterionStatRowViewModel(
+                    Index: index++,
+                    CriterionName: item.CriterionName,
+                    MinSummary: minSummary,
+                    MaxSummary: maxSummary));
+            }
+        }
+
+        OnPropertyChanged(nameof(HasCriteria));
     }
 
     private static string BuildTopResultsSummary(IReadOnlyList<TopScoreDto> topResults)
@@ -203,8 +264,23 @@ public class GameStatisticsViewModel : ObservableObject
         }
     }
 
-    private static string FormatPlayerName(string name, bool isDeleted) =>
-        isDeleted ? $"{name} (видалений)" : name;
+    private static string FormatPlayerName(string name, bool isDeleted)
+    {
+        var cleanName = name.Trim().Trim('<', '>').Trim();
+
+        if (isDeleted || string.IsNullOrWhiteSpace(cleanName) ||
+            cleanName.Equals("видалений", StringComparison.OrdinalIgnoreCase) ||
+            cleanName.Equals("видалений гравець", StringComparison.OrdinalIgnoreCase))
+        {
+            return string.IsNullOrWhiteSpace(cleanName) ||
+                   cleanName.Equals("видалений", StringComparison.OrdinalIgnoreCase) ||
+                   cleanName.Equals("видалений гравець", StringComparison.OrdinalIgnoreCase)
+                ? "видалений гравець"
+                : $"{cleanName} · видалений гравець";
+        }
+
+        return cleanName;
+    }
 }
 
 public record GamePlayerStatRowViewModel(
@@ -213,4 +289,11 @@ public record GamePlayerStatRowViewModel(
     int MatchesPlayed,
     int WinsCount,
     int BestScore
+);
+
+public record CriterionStatRowViewModel(
+    int Index,
+    string CriterionName,
+    string MinSummary,
+    string MaxSummary
 );
