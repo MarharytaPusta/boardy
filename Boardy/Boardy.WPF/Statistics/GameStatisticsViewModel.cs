@@ -264,8 +264,23 @@ public class GameStatisticsViewModel : ObservableObject
         }
     }
 
-    private static string FormatPlayerName(string name, bool isDeleted) =>
-        isDeleted ? $"{name} (видалений)" : name;
+    private static string FormatPlayerName(string name, bool isDeleted)
+    {
+        var cleanName = name.Trim().Trim('<', '>').Trim();
+
+        if (isDeleted || string.IsNullOrWhiteSpace(cleanName) ||
+            cleanName.Equals("видалений", StringComparison.OrdinalIgnoreCase) ||
+            cleanName.Equals("видалений гравець", StringComparison.OrdinalIgnoreCase))
+        {
+            return string.IsNullOrWhiteSpace(cleanName) ||
+                   cleanName.Equals("видалений", StringComparison.OrdinalIgnoreCase) ||
+                   cleanName.Equals("видалений гравець", StringComparison.OrdinalIgnoreCase)
+                ? "видалений гравець"
+                : $"{cleanName} · видалений гравець";
+        }
+
+        return cleanName;
+    }
 }
 
 public record GamePlayerStatRowViewModel(
