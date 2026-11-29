@@ -81,13 +81,11 @@ namespace Boardy.WPF
             services.AddTransient<GetAllPlayers>();
             services.AddTransient<GetOverallRatingUseCase>();
             services.AddTransient<GetPlayerStatisticsUseCase>();
-            services.AddTransient<IPlayerStatisticsRecalculator, PlayerStatisticsRecalculator>();
             services.AddTransient<UpdatePlayerUseCase>();
 
             services.AddTransient<DeletePlayerUseCase>();
 
             services.AddTransient<CreatePlayerViewModel>();
-            services.AddTransient<PlayersViewModel>();
             services.AddTransient<EditPlayerViewModel>();
             services.AddTransient<OverallRatingViewModel>();
             services.AddTransient<PlayerStatisticsViewModel>();
@@ -132,6 +130,7 @@ namespace Boardy.WPF
             services.AddTransient<GameStatisticsViewModel>();
 
             services.AddScoped<IMatchRepository, MatchRepository>();
+            services.AddScoped<IPlayerStatisticsRepository, PlayerStatisticsRepository>();
 
             ServiceProvider = services.BuildServiceProvider();
 

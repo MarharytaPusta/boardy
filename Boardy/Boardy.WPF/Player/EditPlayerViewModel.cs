@@ -59,12 +59,8 @@ public partial class EditPlayerViewModel : ObservableObject
     [RelayCommand]
     private async Task GoBackAsync()
     {
-        if (_callerViewModel is PlayersViewModel pvm)
-        {
-            await pvm.LoadPlayersAsync();
-            WeakReferenceMessenger.Default.Send(new Messages.NavigationMessage(pvm));
-        }
-        else if (_callerViewModel is OverallRatingViewModel overallRatingViewModel)
+
+        if (_callerViewModel is OverallRatingViewModel overallRatingViewModel)
         {
             await overallRatingViewModel.LoadRatingAsync();
             WeakReferenceMessenger.Default.Send(new Messages.NavigationMessage(overallRatingViewModel));
@@ -76,9 +72,11 @@ public partial class EditPlayerViewModel : ObservableObject
         }
         else
         {
-            var fallbackVm = App.ServiceProvider.GetRequiredService<PlayersViewModel>();
-            await fallbackVm.LoadPlayersAsync();
+            var fallbackVm = App.ServiceProvider.GetRequiredService<OverallRatingViewModel>();
+            await fallbackVm.LoadRatingAsync();
             WeakReferenceMessenger.Default.Send(new Messages.NavigationMessage(fallbackVm));
         }
     }
 }
+
+public record PlayerListItem(int Number, Guid Id, string Name);
