@@ -1,4 +1,5 @@
 ﻿using Boardy.Application.Authentication.Admin;
+using Boardy.Application.DatabaseBackup;
 using Boardy.Application.GameCatalog.Catalog;
 using Boardy.Application.GameCatalog.Game;
 using Boardy.Application.GameCatalog.ScoreTemplate;
@@ -9,6 +10,7 @@ using Boardy.Application.Statistics;
 using Boardy.Domain.Authentication;
 using Boardy.Infrastructure;
 using Boardy.Infrastructure.Authentication;
+using Boardy.Infrastructure.DatabaseBackup;
 using Boardy.Infrastructure.Repositories;
 using Boardy.WPF.Authentication;
 using Boardy.WPF.GameCatalog;
@@ -51,9 +53,12 @@ namespace Boardy.WPF
                 .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
                 .Build();
 
+            var connectionString = configuration.GetConnectionString("DefaultConnection")
+                ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
+            var pgDumpPath = configuration["Backup:PgDumpPath"] ?? "pg_dump";
+
             services.AddDbContext<BoardyDbContext>(options =>
             {
-                var connectionString = configuration.GetConnectionString("DefaultConnection");
                 options.UseNpgsql(connectionString);
             });
 
@@ -91,6 +96,13 @@ namespace Boardy.WPF
             services.AddTransient<PlayerStatisticsViewModel>();
 
             services.AddSingleton<IUserSession, UserSession>();
+
+            services.AddTransient<IDatabaseBackupExporter>(serviceProvider =>
+                new PostgreSqlDatabaseBackupExporter(
+                    connectionString,
+                    pgDumpPath,
+                    serviceProvider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<PostgreSqlDatabaseBackupExporter>>()));
+            services.AddTransient<CreateDatabaseBackupUseCase>();
 
             services.AddSingleton<IDialogService, DialogService>();
 

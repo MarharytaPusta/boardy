@@ -25,7 +25,7 @@ public class PostgreSqlDatabaseBackupExporter : IDatabaseBackupExporter
 
     public async Task<Result> ExportAsync(string filePath)
     {
-        if (!File.Exists(_pgDumpPath))
+        if (Path.IsPathFullyQualified(_pgDumpPath) && !File.Exists(_pgDumpPath))
         {
             _logger.LogError("The pg_dump executable was not found at the configured path.");
             return Result.Failure("Не знайдено програму pg_dump для створення резервної копії.");
