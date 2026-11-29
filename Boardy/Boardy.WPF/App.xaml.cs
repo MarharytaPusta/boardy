@@ -13,6 +13,7 @@ using Boardy.Infrastructure.Authentication;
 using Boardy.Infrastructure.DatabaseBackup;
 using Boardy.Infrastructure.Repositories;
 using Boardy.WPF.Authentication;
+using Boardy.WPF.DatabaseBackup;
 using Boardy.WPF.GameCatalog;
 using Boardy.WPF.Home;
 using Boardy.WPF.Player;
@@ -103,6 +104,7 @@ namespace Boardy.WPF
                     pgDumpPath,
                     serviceProvider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<PostgreSqlDatabaseBackupExporter>>()));
             services.AddTransient<CreateDatabaseBackupUseCase>();
+            services.AddTransient<DatabaseBackupViewModel>();
 
             services.AddSingleton<IDialogService, DialogService>();
 
