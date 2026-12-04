@@ -92,6 +92,14 @@ public class MatchRepository : IMatchRepository
                     .ToDictionaryAsync(group => group.Key, group => group.Count());
     }
 
+    public async Task<bool> ExistsByGameIdAsync(Guid gameId)
+    {
+        return await _context.Games
+            .Where(game => game.Id == gameId)
+            .AnyAsync(game => _context.Matches.Any(match =>
+                game.ScoreTemplates.Any(template => template.Id == match.ScoreTemplateId)));
+    }
+
     public async Task<bool> ExistsByScoreTemplateIdAsync(Guid scoreTemplateId)
     {
         return await _context.Matches.AnyAsync(match => match.ScoreTemplateId == scoreTemplateId);
