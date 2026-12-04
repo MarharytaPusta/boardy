@@ -93,7 +93,7 @@ public partial class CreateScoreTemplateViewModel : ObservableObject
         }
 
         var criteriaDtos = Criteria
-            .Select(c => new CriterionDto(c.Name.Trim(), c.IsNegative))
+            .Select(c => new CriterionDto(c.Name.Trim(), c.IsNegative, c.Id))
             .ToList();
 
         try
@@ -135,7 +135,12 @@ public partial class CreateScoreTemplateViewModel : ObservableObject
         Criteria.Clear();
         foreach (var c in existingCriteria)
         {
-            Criteria.Add(new CriterionItemViewModel { Name = c.Name, IsNegative = c.IsNegative });
+            Criteria.Add(new CriterionItemViewModel
+            {
+                Id = c.Id,
+                Name = c.Name,
+                IsNegative = c.IsNegative
+            });
         }
 
         ErrorMessage = string.Empty;

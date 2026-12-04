@@ -57,16 +57,6 @@ public class MatchRepository : IMatchRepository
 
     public async Task UpdateAsync(Match match)
     {
-        var newCriterionResults = match.Participants
-            .SelectMany(participant => participant.CriterionResults)
-            .Where(result => _context.Entry(result).State == EntityState.Detached)
-            .ToList();
-
-        if (newCriterionResults.Count > 0)
-        {
-            await _context.MatchCriterionResults.AddRangeAsync(newCriterionResults);
-        }
-
         await _context.SaveChangesAsync();
     }
 
@@ -98,6 +88,18 @@ public class MatchRepository : IMatchRepository
             .Where(game => game.Id == gameId)
             .AnyAsync(game => _context.Matches.Any(match =>
                 game.ScoreTemplates.Any(template => template.Id == match.ScoreTemplateId)));
+    }
+
+    public async Task<bool> HasResultsForCriteriaAsync(IEnumerable<Guid> criterionIds)
+    {
+        var ids = criterionIds.ToHashSet();
+        if (ids.Count == 0)
+        {
+            return false;
+        }
+
+        return await _context.MatchCriterionResults
+            .AnyAsync(result => ids.Contains(result.ScoreCriterionId));
     }
 
     public async Task<bool> ExistsByScoreTemplateIdAsync(Guid scoreTemplateId)

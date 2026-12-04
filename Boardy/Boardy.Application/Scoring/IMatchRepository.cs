@@ -15,5 +15,7 @@ public interface IMatchRepository
     Task<bool> ExistsByGameIdAsync(Guid gameId);
     Task<IReadOnlyDictionary<Guid, int>> GetMatchesCountByGameAsync();
 
+    Task<bool> HasResultsForCriteriaAsync(IEnumerable<Guid> criterionIds);
+
     Task<bool> ExistsByScoreTemplateIdAsync(Guid scoreTemplateId);
 }

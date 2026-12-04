@@ -1,5 +1,6 @@
 ﻿using Boardy.Application.Authentication.Admin;
 using Boardy.Application.GameCatalog.Game;
+using Boardy.Application.Scoring;
 using Boardy.Domain.Entities;
 using Boardy.Domain.Shared;
 using Microsoft.Extensions.Logging;
@@ -20,15 +21,18 @@ public record UpdateScoreTemplateRequest(
 public class UpdateScoreTemplateUseCase
 {
     private readonly IGameRepository _gameRepository;
+    private readonly IMatchRepository _matchRepository;
     private readonly IUserSession _userSession;
     private readonly ILogger<UpdateScoreTemplateUseCase> _logger;
 
     public UpdateScoreTemplateUseCase(
         IGameRepository gameRepository,
+        IMatchRepository matchRepository,
         IUserSession userSession,
         ILogger<UpdateScoreTemplateUseCase> logger)
     {
         _gameRepository = gameRepository;
+        _matchRepository = matchRepository;
         _userSession = userSession;
         _logger = logger;
     }
@@ -55,14 +59,30 @@ public class UpdateScoreTemplateUseCase
             return Result.Failure("Шаблон оцінювання не знайдено.");
         }
 
-        template.UpdateName(request.TemplateName.Trim());
-        template.ClearCriteria();
+        var existingIds = template.Criteria.Select(c => c.Id).ToHashSet();
+        var incomingIds = request.Criteria
+            .Where(c => c.Id.HasValue)
+            .Select(c => c.Id!.Value)
+            .ToHashSet();
 
-        foreach (var criterionDto in request.Criteria)
+        if (!incomingIds.IsSubsetOf(existingIds))
         {
-            var criterion = new Domain.Entities.ScoreCriterion(criterionDto.Name.Trim(), criterionDto.IsNegative);
-            template.AddCriterion(criterion);
+            _logger.LogWarning("One or more criterion IDs do not belong to ScoreTemplate {TemplateId}.", request.TemplateId);
+            return Result.Failure("Один із критеріїв не належить до цього шаблону.");
         }
+
+        var removedCriterionIds = existingIds.Except(incomingIds).ToList();
+        if (removedCriterionIds.Count > 0 && await _matchRepository.HasResultsForCriteriaAsync(removedCriterionIds))
+        {
+            _logger.LogWarning(
+                "Cannot remove criteria from ScoreTemplate {TemplateId} because match results already exist for them.",
+                request.TemplateId);
+            return Result.Failure("Неможливо видалити критерії, за якими вже збережено результати в зіграних партіях. Ви можете змінити їхні назви або додати нові критерії.");
+        }
+
+
+        template.UpdateName(request.TemplateName.Trim());
+        template.UpdateCriteria(request.Criteria.Select(c => (c.Id, c.Name.Trim(), c.IsNegative)));
 
         await _gameRepository.UpdateAsync(game);
 

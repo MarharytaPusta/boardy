@@ -214,7 +214,12 @@ public partial class GameCatalogViewModel : ObservableObject
 
             foreach (var criterion in template.Criteria)
             {
-                templateModel.Criteria.Add(new CriterionItemViewModel { Name = criterion.Name, IsNegative = criterion.IsNegative });
+                templateModel.Criteria.Add(new CriterionItemViewModel
+                {
+                    Id = criterion.Id,
+                    Name = criterion.Name,
+                    IsNegative = criterion.IsNegative
+                });
             }
 
             PopupTemplates.Add(templateModel);
@@ -267,6 +272,7 @@ public partial class GameCatalogViewModel : ObservableObject
         var criteriaItems = selectedTemplate.Criteria
             .Select(c => new CriterionItemViewModel
             {
+                Id = c.Id,
                 Name = c.Name,
                 IsNegative = c.IsNegative
             });
