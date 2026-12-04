@@ -18,6 +18,7 @@ public partial class SelectMatchGameViewModel : ObservableObject
 {
     private readonly GetGameCatalogUseCase _getGameCatalog;
     private readonly GetGameDetailsUseCase _getGameDetailsUseCase;
+    private readonly GetGamesStatisticsUseCase _getGamesStatisticsUseCase;
 
     private SelectMatchPlayersViewModel? _callerVm;
     private List<Guid> _selectedPlayerIds = new();
@@ -42,10 +43,11 @@ public partial class SelectMatchGameViewModel : ObservableObject
     [ObservableProperty] private ObservableCollection<ScoreTemplateDisplayModel> _selectableTemplates = new();
     [ObservableProperty] private ScoreTemplateDisplayModel? _selectedTemplateForMatch;
 
-    public SelectMatchGameViewModel(GetGameCatalogUseCase getGameCatalog, GetGameDetailsUseCase getGameDetailsUseCase)
+    public SelectMatchGameViewModel(GetGameCatalogUseCase getGameCatalog, GetGameDetailsUseCase getGameDetailsUseCase, GetGamesStatisticsUseCase getGamesStatisticsUseCase)
     {
         _getGameCatalog = getGameCatalog;
         _getGameDetailsUseCase = getGameDetailsUseCase;
+        _getGamesStatisticsUseCase = getGamesStatisticsUseCase;
     }
 
     public void Initialize(List<Guid> playerIds, SelectMatchPlayersViewModel callerVm)
@@ -66,40 +68,48 @@ public partial class SelectMatchGameViewModel : ObservableObject
             return;
         }
 
+        var statsResult = await _getGamesStatisticsUseCase.ExecuteAsync(includeInactive: false);
+        IReadOnlyDictionary<Guid, int> matchesCountByGame =
+            statsResult.IsSuccess && statsResult.Data is not null
+                ? statsResult.Data.MatchesCountByGame
+                : new Dictionary<Guid, int>();
+
         Games = new ObservableCollection<SelectableGameItem>(
-                    result.Data
-                        .Where(game => game.ScoreTemplates.Any() && game.Status == GameStatus.Active)
-                        .Select((game, index) =>
+            result.Data
+                .Where(game => game.ScoreTemplates.Any() && game.Status == GameStatus.Active)
+                .Select((game, index) =>
+                {
+                    var templates = game.ScoreTemplates
+                        .Select(template =>
                         {
-                            var templates = game.ScoreTemplates
-                                .Select(template =>
+                            var templateModel = new ScoreTemplateDisplayModel
+                            {
+                                Id = template.Id,
+                                TemplateName = template.Name
+                            };
+
+                            foreach (var criterion in template.Criteria)
+                            {
+                                templateModel.Criteria.Add(new CriterionItemViewModel
                                 {
-                                    var templateModel = new ScoreTemplateDisplayModel
-                                    {
-                                        Id = template.Id,
-                                        TemplateName = template.Name
-                                    };
+                                    Name = criterion.Name,
+                                    IsNegative = criterion.IsNegative
+                                });
+                            }
 
-                                    foreach (var criterion in template.Criteria)
-                                    {
-                                        templateModel.Criteria.Add(new CriterionItemViewModel
-                                        {
-                                            Name = criterion.Name,
-                                            IsNegative = criterion.IsNegative
-                                        });
-                                    }
+                            return templateModel;
+                        })
+                        .ToList();
 
-                                    return templateModel;
-                                })
-                                .ToList();
-
-                            return new SelectableGameItem(
-                                index + 1,
-                                game.Id,
-                                game.Name,
-                                templates);
-                        }));
+                    return new SelectableGameItem(
+                        index + 1,
+                        game.Id,
+                        game.Name,
+                        matchesCountByGame.GetValueOrDefault(game.Id, 0),
+                        templates);
+                }));
     }
+
 
     [RelayCommand]
     private void StartMatch()
@@ -200,4 +210,9 @@ public partial class SelectMatchGameViewModel : ObservableObject
     }
 }
 
-public record SelectableGameItem(int Number, Guid Id, string Name, IReadOnlyList<ScoreTemplateDisplayModel> Templates);
+public record SelectableGameItem(
+    int Number,
+    Guid Id,
+    string Name,
+    int MatchesCount,
+    IReadOnlyList<ScoreTemplateDisplayModel> Templates);
