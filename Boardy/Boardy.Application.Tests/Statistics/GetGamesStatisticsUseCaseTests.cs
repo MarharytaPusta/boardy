@@ -117,7 +117,7 @@ public class GetGamesStatisticsUseCaseTests
     }
 
     [Fact]
-    public async Task ExecuteAsync_ShouldBreakTiesAlphabetically_WhenGamesHaveEqualMatchesCount()
+    public async Task ExecuteAsync_ShouldListAllTiedGamesAlphabetically_WhenGamesHaveEqualMatchesCount()
     {
         var gameB = new Game("Ticket to Ride", "Desc", 2, 5, GameStatus.Active);
         var gameA = new Game("Azul", "Desc", 2, 4, GameStatus.Active);
@@ -137,8 +137,37 @@ public class GetGamesStatisticsUseCaseTests
 
         Assert.True(result.IsSuccess);
         Assert.NotNull(result.Data);
-        Assert.Equal("Azul (4)", result.Data.MostPlayedGame);
-        Assert.Equal("Azul (4)", result.Data.LeastPlayedGame);
+        Assert.Equal("Azul, Ticket to Ride (4)", result.Data.MostPlayedGame);
+        Assert.Equal("Azul, Ticket to Ride (4)", result.Data.LeastPlayedGame);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_ShouldListAllTiedGamesSeparately_ForMostAndLeastPlayed()
+    {
+        var maxGameB = new Game("Terraforming Mars", "Desc", 1, 5, GameStatus.Active);
+        var maxGameA = new Game("Brass: Birmingham", "Desc", 2, 4, GameStatus.Active);
+        var minGameB = new Game("Splendor", "Desc", 2, 4, GameStatus.Active);
+        var minGameA = new Game("7 Wonders", "Desc", 3, 7, GameStatus.Active);
+
+        var counts = new Dictionary<Guid, int>
+        {
+            { maxGameB.Id, 6 },
+            { maxGameA.Id, 6 },
+            { minGameB.Id, 1 },
+            { minGameA.Id, 1 }
+        };
+
+        _mockGameRepository.Setup(repo => repo.GetAllAsync())
+            .ReturnsAsync(new List<Game> { maxGameB, maxGameA, minGameB, minGameA });
+        _mockMatchRepository.Setup(repo => repo.GetMatchesCountByGameAsync())
+            .ReturnsAsync(counts);
+
+        var result = await _useCase.ExecuteAsync();
+
+        Assert.True(result.IsSuccess);
+        Assert.NotNull(result.Data);
+        Assert.Equal("Brass: Birmingham, Terraforming Mars (6)", result.Data.MostPlayedGame);
+        Assert.Equal("7 Wonders, Splendor (1)", result.Data.LeastPlayedGame);
     }
 
 }
