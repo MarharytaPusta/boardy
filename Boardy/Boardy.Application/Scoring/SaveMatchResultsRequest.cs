@@ -4,8 +4,13 @@ using System.Collections.Generic;
 namespace Boardy.Application.Scoring;
 
 public record SaveMatchResultsRequest(
-    Guid MatchId,
-    List<MatchParticipantScoreRequest> ParticipantScores
+    Guid ScoreTemplateId,
+    List<NewMatchParticipantScoreRequest> ParticipantScores
+);
+
+public record NewMatchParticipantScoreRequest(
+    Guid PlayerId,
+    List<CriterionScoreRequest> CriterionScores
 );
 
 public record MatchParticipantScoreRequest(

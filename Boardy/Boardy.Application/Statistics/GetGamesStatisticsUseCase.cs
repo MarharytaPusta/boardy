@@ -65,18 +65,20 @@ public class GetGamesStatisticsUseCase
             return ("Немає даних", "Немає даних");
         }
 
-        var mostPlayedGame = games
-            .OrderByDescending(g => g.MatchesCount)
-            .ThenBy(g => g.Name)
-            .First();
+        var maxMatchesCount = games.Max(g => g.MatchesCount);
+        var mostPlayedGames = games
+            .Where(g => g.MatchesCount == maxMatchesCount)
+            .OrderBy(g => g.Name)
+            .Select(g => g.Name);
 
-        var leastPlayedGame = games
-            .OrderBy(g => g.MatchesCount)
-            .ThenBy(g => g.Name)
-            .First();
+        var minMatchesCount = games.Min(g => g.MatchesCount);
+        var leastPlayedGames = games
+            .Where(g => g.MatchesCount == minMatchesCount)
+            .OrderBy(g => g.Name)
+            .Select(g => g.Name);
 
         return (
-            $"{mostPlayedGame.Name} ({mostPlayedGame.MatchesCount})",
-            $"{leastPlayedGame.Name} ({leastPlayedGame.MatchesCount})");
+            $"{string.Join(", ", mostPlayedGames)} ({maxMatchesCount})",
+            $"{string.Join(", ", leastPlayedGames)} ({minMatchesCount})");
     }
 }

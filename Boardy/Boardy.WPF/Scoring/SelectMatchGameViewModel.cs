@@ -17,8 +17,8 @@ namespace Boardy.WPF.Scoring;
 public partial class SelectMatchGameViewModel : ObservableObject
 {
     private readonly GetGameCatalogUseCase _getGameCatalog;
-    private readonly CreateMatchUseCase _createMatchUseCase;
     private readonly GetGameDetailsUseCase _getGameDetailsUseCase;
+    private readonly GetGamesStatisticsUseCase _getGamesStatisticsUseCase;
 
     private SelectMatchPlayersViewModel? _callerVm;
     private List<Guid> _selectedPlayerIds = new();
@@ -43,11 +43,11 @@ public partial class SelectMatchGameViewModel : ObservableObject
     [ObservableProperty] private ObservableCollection<ScoreTemplateDisplayModel> _selectableTemplates = new();
     [ObservableProperty] private ScoreTemplateDisplayModel? _selectedTemplateForMatch;
 
-    public SelectMatchGameViewModel(GetGameCatalogUseCase getGameCatalog, CreateMatchUseCase createMatchUseCase, GetGameDetailsUseCase getGameDetailsUseCase)
+    public SelectMatchGameViewModel(GetGameCatalogUseCase getGameCatalog, GetGameDetailsUseCase getGameDetailsUseCase, GetGamesStatisticsUseCase getGamesStatisticsUseCase)
     {
         _getGameCatalog = getGameCatalog;
-        _createMatchUseCase = createMatchUseCase;
         _getGameDetailsUseCase = getGameDetailsUseCase;
+        _getGamesStatisticsUseCase = getGamesStatisticsUseCase;
     }
 
     public void Initialize(List<Guid> playerIds, SelectMatchPlayersViewModel callerVm)
@@ -68,43 +68,51 @@ public partial class SelectMatchGameViewModel : ObservableObject
             return;
         }
 
+        var statsResult = await _getGamesStatisticsUseCase.ExecuteAsync(includeInactive: false);
+        IReadOnlyDictionary<Guid, int> matchesCountByGame =
+            statsResult.IsSuccess && statsResult.Data is not null
+                ? statsResult.Data.MatchesCountByGame
+                : new Dictionary<Guid, int>();
+
         Games = new ObservableCollection<SelectableGameItem>(
-                    result.Data
-                        .Where(game => game.ScoreTemplates.Any() && game.Status == GameStatus.Active)
-                        .Select((game, index) =>
+            result.Data
+                .Where(game => game.ScoreTemplates.Any() && game.Status == GameStatus.Active)
+                .Select((game, index) =>
+                {
+                    var templates = game.ScoreTemplates
+                        .Select(template =>
                         {
-                            var templates = game.ScoreTemplates
-                                .Select(template =>
+                            var templateModel = new ScoreTemplateDisplayModel
+                            {
+                                Id = template.Id,
+                                TemplateName = template.Name
+                            };
+
+                            foreach (var criterion in template.Criteria)
+                            {
+                                templateModel.Criteria.Add(new CriterionItemViewModel
                                 {
-                                    var templateModel = new ScoreTemplateDisplayModel
-                                    {
-                                        Id = template.Id,
-                                        TemplateName = template.Name
-                                    };
+                                    Name = criterion.Name,
+                                    IsNegative = criterion.IsNegative
+                                });
+                            }
 
-                                    foreach (var criterion in template.Criteria)
-                                    {
-                                        templateModel.Criteria.Add(new CriterionItemViewModel
-                                        {
-                                            Name = criterion.Name,
-                                            IsNegative = criterion.IsNegative
-                                        });
-                                    }
+                            return templateModel;
+                        })
+                        .ToList();
 
-                                    return templateModel;
-                                })
-                                .ToList();
-
-                            return new SelectableGameItem(
-                                index + 1,
-                                game.Id,
-                                game.Name,
-                                templates);
-                        }));
+                    return new SelectableGameItem(
+                        index + 1,
+                        game.Id,
+                        game.Name,
+                        matchesCountByGame.GetValueOrDefault(game.Id, 0),
+                        templates);
+                }));
     }
 
+
     [RelayCommand]
-    private async Task StartMatchAsync()
+    private void StartMatch()
     {
         if (SelectedGame == null)
         {
@@ -116,7 +124,7 @@ public partial class SelectMatchGameViewModel : ObservableObject
 
         if (SelectedGame.Templates.Count == 1)
         {
-            await CreateAndNavigateToMatchAsync(SelectedGame.Templates[0].Id);
+            NavigateToMatchResults(SelectedGame.Templates[0].Id);
             return;
         }
 
@@ -127,7 +135,7 @@ public partial class SelectMatchGameViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task ConfirmTemplateAndStartMatchAsync()
+    private void ConfirmTemplateAndStartMatch()
     {
         if (SelectedTemplateForMatch == null)
         {
@@ -136,24 +144,14 @@ public partial class SelectMatchGameViewModel : ObservableObject
         }
 
         IsSelectTemplatePopupOpen = false;
-        await CreateAndNavigateToMatchAsync(SelectedTemplateForMatch.Id);
+        NavigateToMatchResults(SelectedTemplateForMatch.Id);    
     }
 
-    private async Task CreateAndNavigateToMatchAsync(Guid scoreTemplateId)
+    private void NavigateToMatchResults(Guid scoreTemplateId)
     {
-        var request = new CreateMatchRequest(scoreTemplateId, _selectedPlayerIds);
-        var result = await _createMatchUseCase.ExecuteAsync(request);
-
-        if (result.IsSuccess && result.Data is Guid matchId)
-        {
-            var matchResultsVm = App.ServiceProvider.GetRequiredService<MatchResultsViewModel>();
-            matchResultsVm.Initialize(matchId, this);
-            WeakReferenceMessenger.Default.Send(new Messages.NavigationMessage(matchResultsVm));
-        }
-        else
-        {
-            ErrorMessage = result.ErrorMessage ?? "Не вдалося створити партію.";
-        }
+        var matchResultsVm = App.ServiceProvider.GetRequiredService<MatchResultsViewModel>();
+        matchResultsVm.Initialize(scoreTemplateId, _selectedPlayerIds, this);
+        WeakReferenceMessenger.Default.Send(new Messages.NavigationMessage(matchResultsVm));
     }
 
     [RelayCommand]
@@ -212,4 +210,9 @@ public partial class SelectMatchGameViewModel : ObservableObject
     }
 }
 
-public record SelectableGameItem(int Number, Guid Id, string Name, IReadOnlyList<ScoreTemplateDisplayModel> Templates);
+public record SelectableGameItem(
+    int Number,
+    Guid Id,
+    string Name,
+    int MatchesCount,
+    IReadOnlyList<ScoreTemplateDisplayModel> Templates);

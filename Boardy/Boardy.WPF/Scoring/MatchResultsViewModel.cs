@@ -13,11 +13,13 @@ namespace Boardy.WPF.Scoring;
 
 public partial class MatchResultsViewModel : ObservableObject
 {
+    private readonly PrepareNewMatchUseCase _prepareNewMatchUseCase;
     private readonly GetMatchResultsUseCase _getMatchResultsUseCase;
     private readonly SaveMatchResultsUseCase _saveMatchResultsUseCase;
     private readonly UpdateMatchResultsUseCase _updateMatchResultsUseCase;
 
     private Guid _matchId;
+    private Guid _scoreTemplateId;
     private object? _callerViewModel;
     private bool _isEditingCompletedMatch;
 
@@ -63,29 +65,64 @@ public partial class MatchResultsViewModel : ObservableObject
         : "Зберегти результати";
 
     public MatchResultsViewModel(
+        PrepareNewMatchUseCase prepareNewMatchUseCase,
         GetMatchResultsUseCase getMatchResultsUseCase,
         SaveMatchResultsUseCase saveMatchResultsUseCase,
         UpdateMatchResultsUseCase updateMatchResultsUseCase)
     {
+        _prepareNewMatchUseCase = prepareNewMatchUseCase;
         _getMatchResultsUseCase = getMatchResultsUseCase;
         _saveMatchResultsUseCase = saveMatchResultsUseCase;
         _updateMatchResultsUseCase = updateMatchResultsUseCase;
     }
 
-    public void Initialize(Guid matchId, SelectMatchGameViewModel callerViewModel)
+    public void Initialize(
+            Guid scoreTemplateId,
+            IReadOnlyList<Guid> playerIds,
+            SelectMatchGameViewModel callerViewModel)
     {
-        _matchId = matchId;
+        _matchId = Guid.Empty;
+        _scoreTemplateId = scoreTemplateId;
         _callerViewModel = callerViewModel;
         IsEditingCompletedMatch = false;
-        _ = LoadMatchResultsAsync(matchId);
+        _ = LoadNewMatchSetupAsync(scoreTemplateId, playerIds);
     }
 
     public void InitializeForEditing(Guid matchId, MatchHistoryViewModel callerViewModel)
     {
         _matchId = matchId;
+        _scoreTemplateId = Guid.Empty;
         _callerViewModel = callerViewModel;
-        _isEditingCompletedMatch = true;
+        IsEditingCompletedMatch = true;
         _ = LoadMatchResultsAsync(matchId);
+    }
+
+    private async Task LoadNewMatchSetupAsync(Guid scoreTemplateId, IReadOnlyList<Guid> playerIds)
+    {
+        var result = await _prepareNewMatchUseCase.ExecuteAsync(
+            new PrepareNewMatchRequest(scoreTemplateId, playerIds));
+
+        if (!result.IsSuccess || result.Data is null)
+        {
+            ErrorMessage = result.ErrorMessage ?? "Не вдалося підготувати форму підрахунку балів.";
+            CanSaveResults = false;
+            return;
+        }
+
+        ErrorMessage = string.Empty;
+        GameName = result.Data.GameName;
+        MatchDate = DateTime.Now.ToString("dd.MM.yyyy HH:mm");
+        MatchStatus = "У процесі";
+        CanSaveResults = true;
+
+        Participants = new ObservableCollection<MatchParticipantResultItem>(
+            result.Data.Participants.Select(participant => new MatchParticipantResultItem(
+                participant.PlayerId,
+                participant.PlayerName,
+                totalScore: 0,
+                isWinner: false,
+                result.Data.Criteria,
+                Array.Empty<CriterionResultDto>())));
     }
 
     private async Task LoadMatchResultsAsync(Guid matchId)
@@ -123,7 +160,7 @@ public partial class MatchResultsViewModel : ObservableObject
             return;
         }
 
-        var participantScores = new List<MatchParticipantScoreRequest>();
+        var parsedParticipants = new List<(Guid Id, List<CriterionScoreRequest> Scores)>();
 
         foreach (var participant in Participants)
         {
@@ -139,24 +176,26 @@ public partial class MatchResultsViewModel : ObservableObject
                 criterionScores.Add(new CriterionScoreRequest(criterion.Id, score));
             }
 
-            participantScores.Add(new MatchParticipantScoreRequest(participant.Id, criterionScores));
+            parsedParticipants.Add((participant.Id, criterionScores));
         }
-
-        var result = _isEditingCompletedMatch
-            ? await _updateMatchResultsUseCase.ExecuteAsync(
-                new UpdateMatchResultsRequest(_matchId, participantScores))
-            : await _saveMatchResultsUseCase.ExecuteAsync(
-                new SaveMatchResultsRequest(_matchId, participantScores));
-        if (!result.IsSuccess)
-        {
-            ErrorMessage = result.ErrorMessage ?? "Не вдалося зберегти результати партії.";
-            return;
-        }
-
-        await LoadMatchResultsAsync(_matchId);
 
         if (_isEditingCompletedMatch)
         {
+            var updateScores = parsedParticipants
+                .Select(p => new MatchParticipantScoreRequest(p.Id, p.Scores))
+                .ToList();
+
+            var updateResult = await _updateMatchResultsUseCase.ExecuteAsync(
+                new UpdateMatchResultsRequest(_matchId, updateScores));
+
+            if (!updateResult.IsSuccess)
+            {
+                ErrorMessage = updateResult.ErrorMessage ?? "Не вдалося зберегти результати партії.";
+                return;
+            }
+
+            await LoadMatchResultsAsync(_matchId);
+
             if (_callerViewModel is MatchHistoryViewModel matchHistoryViewModel)
             {
                 await matchHistoryViewModel.LoadMatchesAsync();
@@ -165,6 +204,22 @@ public partial class MatchResultsViewModel : ObservableObject
 
             return;
         }
+
+        var newMatchScores = parsedParticipants
+            .Select(p => new NewMatchParticipantScoreRequest(p.Id, p.Scores))
+            .ToList();
+
+        var saveResult = await _saveMatchResultsUseCase.ExecuteAsync(
+            new SaveMatchResultsRequest(_scoreTemplateId, newMatchScores));
+
+        if (!saveResult.IsSuccess)
+        {
+            ErrorMessage = saveResult.ErrorMessage ?? "Не вдалося зберегти результати партії.";
+            return;
+        }
+
+        _matchId = saveResult.Data;
+        await LoadMatchResultsAsync(_matchId);
 
         var matchCompletionVm = App.ServiceProvider.GetRequiredService<MatchCompletionViewModel>();
         matchCompletionVm.Initialize(this);
