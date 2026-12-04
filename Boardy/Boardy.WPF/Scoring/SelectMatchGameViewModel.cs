@@ -17,7 +17,6 @@ namespace Boardy.WPF.Scoring;
 public partial class SelectMatchGameViewModel : ObservableObject
 {
     private readonly GetGameCatalogUseCase _getGameCatalog;
-    private readonly CreateMatchUseCase _createMatchUseCase;
     private readonly GetGameDetailsUseCase _getGameDetailsUseCase;
 
     private SelectMatchPlayersViewModel? _callerVm;
@@ -43,10 +42,9 @@ public partial class SelectMatchGameViewModel : ObservableObject
     [ObservableProperty] private ObservableCollection<ScoreTemplateDisplayModel> _selectableTemplates = new();
     [ObservableProperty] private ScoreTemplateDisplayModel? _selectedTemplateForMatch;
 
-    public SelectMatchGameViewModel(GetGameCatalogUseCase getGameCatalog, CreateMatchUseCase createMatchUseCase, GetGameDetailsUseCase getGameDetailsUseCase)
+    public SelectMatchGameViewModel(GetGameCatalogUseCase getGameCatalog, GetGameDetailsUseCase getGameDetailsUseCase)
     {
         _getGameCatalog = getGameCatalog;
-        _createMatchUseCase = createMatchUseCase;
         _getGameDetailsUseCase = getGameDetailsUseCase;
     }
 
@@ -104,7 +102,7 @@ public partial class SelectMatchGameViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task StartMatchAsync()
+    private void StartMatch()
     {
         if (SelectedGame == null)
         {
@@ -116,7 +114,7 @@ public partial class SelectMatchGameViewModel : ObservableObject
 
         if (SelectedGame.Templates.Count == 1)
         {
-            await CreateAndNavigateToMatchAsync(SelectedGame.Templates[0].Id);
+            NavigateToMatchResults(SelectedGame.Templates[0].Id);
             return;
         }
 
@@ -127,7 +125,7 @@ public partial class SelectMatchGameViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task ConfirmTemplateAndStartMatchAsync()
+    private void ConfirmTemplateAndStartMatch()
     {
         if (SelectedTemplateForMatch == null)
         {
@@ -136,24 +134,14 @@ public partial class SelectMatchGameViewModel : ObservableObject
         }
 
         IsSelectTemplatePopupOpen = false;
-        await CreateAndNavigateToMatchAsync(SelectedTemplateForMatch.Id);
+        NavigateToMatchResults(SelectedTemplateForMatch.Id);    
     }
 
-    private async Task CreateAndNavigateToMatchAsync(Guid scoreTemplateId)
+    private void NavigateToMatchResults(Guid scoreTemplateId)
     {
-        var request = new CreateMatchRequest(scoreTemplateId, _selectedPlayerIds);
-        var result = await _createMatchUseCase.ExecuteAsync(request);
-
-        if (result.IsSuccess && result.Data is Guid matchId)
-        {
-            var matchResultsVm = App.ServiceProvider.GetRequiredService<MatchResultsViewModel>();
-            matchResultsVm.Initialize(matchId, this);
-            WeakReferenceMessenger.Default.Send(new Messages.NavigationMessage(matchResultsVm));
-        }
-        else
-        {
-            ErrorMessage = result.ErrorMessage ?? "Не вдалося створити партію.";
-        }
+        var matchResultsVm = App.ServiceProvider.GetRequiredService<MatchResultsViewModel>();
+        matchResultsVm.Initialize(scoreTemplateId, _selectedPlayerIds, this);
+        WeakReferenceMessenger.Default.Send(new Messages.NavigationMessage(matchResultsVm));
     }
 
     [RelayCommand]
