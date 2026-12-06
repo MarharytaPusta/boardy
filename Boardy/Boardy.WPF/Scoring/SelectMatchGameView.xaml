@@ -87,7 +87,7 @@
                                 <TextBlock Text="{Binding Number}" Style="{StaticResource TableCellTextStyle}"/>
                                 <TextBlock Grid.Column="1" Text="{Binding Name}" Style="{StaticResource TableCellTextStyle}" TextTrimming="CharacterEllipsis"/>
                                 <TextBlock Grid.Column="2" Text="{Binding MatchesCount}" Style="{StaticResource TableCellTextStyle}" HorizontalAlignment="Center"/>
-                                
+
                                 <Menu Grid.Column="3" Background="Transparent" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <MenuItem Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                               Style="{StaticResource ActionMenuDotsItemStyle}">
@@ -118,13 +118,21 @@
         </Grid>
 
         <Grid Style="{StaticResource ModalOverlayStyle}" Visibility="{Binding IsDetailsPopupOpen, Converter={StaticResource BoolToVis}}">
-            <Border Style="{StaticResource ModalDialogBorderStyle}" MinWidth="420" MaxWidth="800">
-                <StackPanel>
-                    <TextBlock Text="{Binding PopupGameName}" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,18"/>
-                    <TextBlock Text="{Binding PopupGameDescription}" FontSize="18" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,22"/>
-                    <TextBlock Text="{Binding PopupGamePlayers, StringFormat='Кількість гравців: {0}'}" FontSize="18" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,26"/>
-                    <Button Content="Закрити" Command="{Binding ClosePopupCommand}" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Center"/>
-                </StackPanel>
+            <Border Style="{StaticResource ModalDialogBorderStyle}" MinWidth="420" MaxWidth="800" MaxHeight="500">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel>
+                            <TextBlock Text="{Binding PopupGameName}" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,18"/>
+                            <TextBlock Text="{Binding PopupGameDescription}" FontSize="18" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,22"/>
+                            <TextBlock Text="{Binding PopupGamePlayers, StringFormat='Кількість гравців: {0}'}" FontSize="18" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,26"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <Button Grid.Row="1" Content="Закрити" Command="{Binding ClosePopupCommand}" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Center"/>
+                </Grid>
             </Border>
         </Grid>
 
@@ -177,7 +185,7 @@
                 </Grid>
             </Border>
         </Grid>
-        
+
         <Grid Style="{StaticResource ModalOverlayStyle}" Visibility="{Binding IsSelectTemplatePopupOpen, Converter={StaticResource BoolToVis}}">
             <Border Style="{StaticResource ModalDialogBorderStyle}" MinWidth="460" MaxWidth="920" MaxHeight="650">
                 <Grid>

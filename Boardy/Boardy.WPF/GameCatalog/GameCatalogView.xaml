@@ -32,6 +32,10 @@
 
             <Border Grid.Row="1" Style="{StaticResource FilterBarBorderStyle}">
                 <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*" MinWidth="230"/>
@@ -39,9 +43,6 @@
                         <ColumnDefinition Width="120"/>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="240"/>
                     </Grid.ColumnDefinitions>
 
                     <TextBlock Text="Назва гри:" Style="{StaticResource FormLabelStyle}" Margin="0,0,10,0"/>
@@ -70,15 +71,13 @@
                 Command="{Binding ClearFiltersCommand}"
                 Style="{StaticResource GhostButtonStyle}"/>
 
-                    <Border Grid.Column="6"
-                Width="1.5"
-                Background="#D5DCFA"
-                Margin="22,4"/>
-
-                    <TextBlock Grid.Column="7" Text="Сортувати за:" Style="{StaticResource FormLabelStyle}" Margin="0,0,10,0"/>
-                    <ComboBox Grid.Column="8"
+                    <TextBlock Grid.Row="1" Text="Сортувати за:" Style="{StaticResource FormLabelStyle}" Margin="0,12,10,0"/>
+                    <ComboBox Grid.Row="1" Grid.Column="1"
                   SelectedIndex="{Binding SortIndex}"
-                  Style="{StaticResource AppComboBoxStyle}">
+                  Style="{StaticResource AppComboBoxStyle}"
+                  HorizontalAlignment="Left"
+                  Width="240"
+                  Margin="0,12,0,0">
                         <ComboBoxItem Content="За замовчуванням"/>
                         <ComboBoxItem Content="Назвою"/>
                         <ComboBoxItem Content="Кількістю ігор"/>
@@ -216,13 +215,21 @@
         </Grid>
 
         <Grid Style="{StaticResource ModalOverlayStyle}" Visibility="{Binding IsDetailsPopupOpen, Converter={StaticResource BoolToVis}}">
-            <Border Style="{StaticResource ModalDialogBorderStyle}" MinWidth="420" MaxWidth="800">
-                <StackPanel>
-                    <TextBlock Text="{Binding PopupGameName}" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,18"/>
-                    <TextBlock Text="{Binding PopupGameDescription}" FontSize="18" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,22"/>
-                    <TextBlock Text="{Binding PopupGamePlayers, StringFormat='Кількість гравців: {0}'}" FontSize="18" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,26"/>
-                    <Button Content="Закрити" Command="{Binding ClosePopupCommand}" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Center"/>
-                </StackPanel>
+            <Border Style="{StaticResource ModalDialogBorderStyle}" MinWidth="420" MaxWidth="800" MaxHeight="500">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel>
+                            <TextBlock Text="{Binding PopupGameName}" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,18"/>
+                            <TextBlock Text="{Binding PopupGameDescription}" FontSize="18" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,22"/>
+                            <TextBlock Text="{Binding PopupGamePlayers, StringFormat='Кількість гравців: {0}'}" FontSize="18" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,26"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <Button Grid.Row="1" Content="Закрити" Command="{Binding ClosePopupCommand}" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Center"/>
+                </Grid>
             </Border>
         </Grid>
 
