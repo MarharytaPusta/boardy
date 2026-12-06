@@ -13,7 +13,7 @@
             <TextBlock Text="Додати нову гру" Style="{StaticResource PageTitleStyle}"/>
             <Button Content="Назад"
                     Command="{Binding GoBackCommand}"
-                    Style="{StaticResource PrimaryButtonStyle}"
+                    Style="{StaticResource BackButtonStyle}"
                     HorizontalAlignment="Right"/>
         </Grid>
 
