@@ -52,7 +52,7 @@
                  Style="{StaticResource AppTextBoxStyle}"
                  Margin="0,0,18,0"/>
 
-                    <TextBlock Grid.Column="2" Text="Гравців:" Style="{StaticResource FormLabelStyle}" Margin="0,0,10,0"/>
+                    <TextBlock Grid.Column="2" Text="Кількість гравців:" Style="{StaticResource FormLabelStyle}" Margin="0,0,10,0"/>
                     <TextBox Grid.Column="3"
                  Text="{Binding PlayersCountText, UpdateSourceTrigger=PropertyChanged}"
                  Style="{StaticResource AppTextBoxStyle}"
