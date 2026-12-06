@@ -107,8 +107,8 @@
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="{Binding Number}" FontSize="22" Foreground="Black"/>
                                     <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="22" Foreground="Black"/>
-                                    <TextBlock Grid.Column="2" Text="0" FontSize="22" Foreground="Black"/>
-                                    <Menu Grid.Column="3"
+                                <TextBlock Grid.Column="2" Text="{Binding MatchesCount}" FontSize="22" Foreground="Black"/>
+                                <Menu Grid.Column="3"
                                           Background="Transparent"
                                           HorizontalAlignment="Center"
                                           VerticalAlignment="Center">

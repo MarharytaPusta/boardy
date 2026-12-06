@@ -15,6 +15,8 @@ namespace Boardy.WPF.GameCatalog;
 
 public partial class CriterionItemViewModel : ObservableObject
 {
+    public Guid? Id { get; set; }
+
     [ObservableProperty]
     private string _name = string.Empty;
 

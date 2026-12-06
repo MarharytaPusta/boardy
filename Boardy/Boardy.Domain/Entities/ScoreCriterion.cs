@@ -18,6 +18,16 @@ namespace Boardy.Domain.Entities
         }
 
         private ScoreCriterion() { Name = string.Empty; }
+
+        public void Update(string name, bool isNegative)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                throw new ArgumentException("Назва критерію не може бути порожньою.", nameof(name));
+
+            Name = name.Trim();
+            IsNegative = isNegative;
+        }
+
         internal void SetOrder(int order)
         {
             Order = order;

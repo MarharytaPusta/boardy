@@ -12,7 +12,10 @@ public interface IMatchRepository
     Task UpdateAsync(Match match);
     Task DeleteAsync(Match match);
 
+    Task<bool> ExistsByGameIdAsync(Guid gameId);
     Task<IReadOnlyDictionary<Guid, int>> GetMatchesCountByGameAsync();
+
+    Task<bool> HasResultsForCriteriaAsync(IEnumerable<Guid> criterionIds);
 
     Task<bool> ExistsByScoreTemplateIdAsync(Guid scoreTemplateId);
 }

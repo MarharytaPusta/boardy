@@ -54,6 +54,11 @@ namespace Boardy.Infrastructure
                       .HasForeignKey(r => r.MatchParticipantId)
                       .OnDelete(DeleteBehavior.Cascade);
             });
+            modelBuilder.Entity<MatchCriterionResult>(entity =>
+            {
+                entity.HasKey(r => r.Id);
+                entity.Property(r => r.Id).ValueGeneratedNever();
+            });
         }
     }
 }
