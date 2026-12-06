@@ -1,250 +1,204 @@
 ﻿<UserControl x:Class="Boardy.WPF.Statistics.GameStatisticsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="#8592F5">
-    <UserControl.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVis" />
-    </UserControl.Resources>
+             Background="{StaticResource AppBackgroundBrush}">
 
-    <Grid Margin="40,28,40,28">
+    <Grid Margin="35" MaxWidth="1360">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Margin="0,0,0,20">
-            <TextBlock HorizontalAlignment="Center"
-                       VerticalAlignment="Center"
-                       FontSize="32"
-                       FontWeight="Medium"
-                       Foreground="Black">
-                <Run Text="Статистика: " />
-                <Run Text="{Binding GameName}" />
-            </TextBlock>
+        <Grid>
+            <StackPanel HorizontalAlignment="Center">
+                <TextBlock Text="{Binding GameName}"
+                           Style="{StaticResource PageTitleStyle}"
+                           TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="Статистика за грою"
+                           Style="{StaticResource PageSubtitleStyle}"/>
+            </StackPanel>
 
             <Button Content="Назад"
                     Command="{Binding BackCommand}"
+                    Style="{StaticResource PrimaryButtonStyle}"
                     HorizontalAlignment="Right"
-                    Width="105"
-                    Height="44"
-                    Background="#FF6359"
-                    Foreground="White"
-                    FontSize="16"
-                    BorderThickness="0"
-                    Cursor="Hand" />
+                    VerticalAlignment="Top"/>
         </Grid>
 
-        <Border Grid.Row="1"
-                Background="#FFE5E5"
-                CornerRadius="8"
-                Padding="14,10"
-                Margin="0,0,0,14"
-                Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
-            <TextBlock Text="{Binding ErrorMessage}"
-                       Foreground="#B00020"
-                       FontSize="14" />
-        </Border>
-
-        <Grid Grid.Row="2" Margin="0,0,0,16">
+        <Grid Grid.Row="1" Margin="0,20,0,10">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="16" />
-                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0" Background="White" CornerRadius="10" Padding="20,14">
-                <StackPanel>
-                    <TextBlock Text="Зіграно партій"
-                               FontSize="14"
-                               Foreground="#555555" />
-                    <TextBlock Text="{Binding TotalPlayedMatches}"
-                               FontSize="26"
-                               FontWeight="SemiBold"
-                               Foreground="Black"
-                               Margin="0,4,0,0" />
+            <Border Grid.Column="0" Style="{StaticResource HighlightBannerStyle}" Padding="18,12">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Text="Усього партій" FontSize="16" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding TotalPlayedMatches}" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
                 </StackPanel>
             </Border>
 
-            <Border Grid.Column="2" Background="White" CornerRadius="10" Padding="20,14">
-                <StackPanel>
-                    <TextBlock Text="Найвищий результат"
-                               FontSize="14"
-                               Foreground="#555555" />
-                    <TextBlock Text="{Binding HighestScoreDisplay}"
-                               FontSize="24"
-                               FontWeight="SemiBold"
-                               Foreground="Black"
-                               TextWrapping="Wrap"
-                               Margin="0,4,0,4" />
-                    <TextBlock Text="{Binding TopResultsSummary}"
-                               FontSize="13"
-                               Foreground="#666666"
-                               TextWrapping="Wrap" />
+            <Border Grid.Column="2" Style="{StaticResource HighlightBannerStyle}" Padding="18,12">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Text="Найкращий результат" FontSize="16" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding HighestScoreDisplay}" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
             </Border>
         </Grid>
 
-        <Border Grid.Row="3"
-                Background="White"
-                CornerRadius="10"
-                Padding="16,10"
-                Margin="0,0,0,18">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="Рейтинг гравців"
-                            Command="{Binding ShowPlayersTabCommand}"
-                            Padding="16,7"
-                            Margin="0,0,8,0"
-                            FontSize="14"
-                            BorderThickness="0"
-                            Cursor="Hand">
-                        <Button.Style>
-                            <Style TargetType="Button">
-                                <Setter Property="Background" Value="#E8ECFF" />
-                                <Setter Property="Foreground" Value="Black" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsPlayersTabSelected}" Value="True">
-                                        <Setter Property="Background" Value="#6373F2" />
-                                        <Setter Property="Foreground" Value="White" />
-                                        <Setter Property="FontWeight" Value="SemiBold" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                    </Button>
-
-                    <Button Content="Статистика за критеріями"
-                            Command="{Binding ShowCriteriaTabCommand}"
-                            Padding="16,7"
-                            FontSize="14"
-                            BorderThickness="0"
-                            Cursor="Hand">
-                        <Button.Style>
-                            <Style TargetType="Button">
-                                <Setter Property="Background" Value="#E8ECFF" />
-                                <Setter Property="Foreground" Value="Black" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsCriteriaTabSelected}" Value="True">
-                                        <Setter Property="Background" Value="#6373F2" />
-                                        <Setter Property="Foreground" Value="White" />
-                                        <Setter Property="FontWeight" Value="SemiBold" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                    </Button>
-                </StackPanel>
-
-                <StackPanel Grid.Column="1"
-                            Orientation="Horizontal"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Center"
-                            Visibility="{Binding IsPlayersTabSelected, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="Сортувати за"
-                               FontSize="14"
-                               VerticalAlignment="Center"
-                               Margin="0,0,10,0" />
-                    <ComboBox ItemsSource="{Binding SortOptions}"
-                              SelectedItem="{Binding SelectedSortOption}"
-                              Width="205"
-                              Height="30"
-                              FontSize="14"
-                              VerticalContentAlignment="Center" />
-                </StackPanel>
-            </Grid>
+        <Border Grid.Row="2" Style="{StaticResource HighlightBannerStyle}" Margin="0,0,0,12" Padding="18,10">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <TextBlock Text="Топ результатів: " FontSize="17" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding TopResultsSummary}" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            </StackPanel>
         </Border>
 
-        <Grid Grid.Row="4"
-              Visibility="{Binding IsPlayersTabSelected, Converter={StaticResource BoolToVis}}">
+        <TextBlock Grid.Row="3"
+                   Text="{Binding ErrorMessage}"
+                   Style="{StaticResource InlineErrorTextStyle}"
+                   Margin="0,0,0,8"/>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,14">
+            <Button Content="Гравці"
+                    Command="{Binding ShowPlayersTabCommand}"
+                    Width="180"
+                    Margin="0,0,12,0">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsPlayersTabSelected}" Value="True">
+                                <Setter Property="Background" Value="#FF6B5B"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+
+            <Button Content="Критерії"
+                    Command="{Binding ShowCriteriaTabCommand}"
+                    Width="180">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsCriteriaTabSelected}" Value="True">
+                                <Setter Property="Background" Value="#FF6B5B"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+        </StackPanel>
+
+        <Grid Grid.Row="5" Visibility="{Binding IsPlayersTabSelected, Converter={StaticResource BoolToVis}}">
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <Border Grid.Row="0"
-                    Background="White"
-                    CornerRadius="10"
-                    Padding="20,12"
-                    Margin="0,0,0,10">
+            <Border Grid.Row="0" Style="{StaticResource FilterBarBorderStyle}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Сортувати за:"
+                               Style="{StaticResource FormLabelStyle}"
+                               Margin="0,0,15,0"/>
+
+                    <ComboBox Width="240"
+                              ItemsSource="{Binding SortOptions}"
+                              SelectedItem="{Binding SelectedSortOption}"
+                              Style="{StaticResource AppComboBoxStyle}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Row="1" Style="{StaticResource TableHeaderBorderStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="60" />
-                        <ColumnDefinition Width="2*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="100"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="180"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock Grid.Column="0" Text="№" FontSize="15" Foreground="Black" />
-                    <TextBlock Grid.Column="1" Text="Ім'я" FontSize="15" Foreground="Black" />
-                    <TextBlock Grid.Column="2" Text="Партії" FontSize="15" Foreground="Black" />
-                    <TextBlock Grid.Column="3" Text="Перемоги" FontSize="15" Foreground="Black" />
-                    <TextBlock Grid.Column="4" Text="Макс. балів" FontSize="15" Foreground="Black" />
+                    <TextBlock Text="Номер" Style="{StaticResource TableHeaderTextStyle}"/>
+                    <TextBlock Grid.Column="1" Text="Гравець" Style="{StaticResource TableHeaderTextStyle}"/>
+                    <TextBlock Grid.Column="2" Text="Партії" Style="{StaticResource TableHeaderTextStyle}" HorizontalAlignment="Center"/>
+                    <TextBlock Grid.Column="3" Text="Перемоги" Style="{StaticResource TableHeaderTextStyle}" HorizontalAlignment="Center"/>
+                    <TextBlock Grid.Column="4" Text="Найкращий бал" Style="{StaticResource TableHeaderTextStyle}" HorizontalAlignment="Center"/>
                 </Grid>
             </Border>
 
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                <ItemsControl ItemsSource="{Binding Players}">
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                <ItemsControl x:Name="PlayersStatsList" ItemsSource="{Binding Players}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="#B4BEFA"
-                                    CornerRadius="10"
-                                    Padding="20,14"
-                                    Margin="0,0,0,10">
+                            <Border Style="{StaticResource TableRowBorderStyle}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="60" />
-                                        <ColumnDefinition Width="2*" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="100"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="160"/>
+                                        <ColumnDefinition Width="160"/>
+                                        <ColumnDefinition Width="180"/>
                                     </Grid.ColumnDefinitions>
 
-                                    <TextBlock Grid.Column="0" Text="{Binding Index}" FontSize="16" Foreground="Black" />
-                                    <TextBlock Grid.Column="1" Text="{Binding PlayerName}" FontSize="16" Foreground="Black" />
-                                    <TextBlock Grid.Column="2" Text="{Binding MatchesPlayed}" FontSize="16" Foreground="Black" />
-                                    <TextBlock Grid.Column="3" Text="{Binding WinsCount}" FontSize="16" Foreground="Black" />
-                                    <TextBlock Grid.Column="4" Text="{Binding BestScore}" FontSize="16" Foreground="Black" />
+                                    <TextBlock Text="{Binding Index}" Style="{StaticResource TableCellTextStyle}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding PlayerName}" Style="{StaticResource TableCellTextStyle}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding MatchesPlayed}" Style="{StaticResource TableCellTextStyle}" HorizontalAlignment="Center"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding WinsCount}" Style="{StaticResource TableCellTextStyle}" HorizontalAlignment="Center"/>
+                                    <TextBlock Grid.Column="4" Text="{Binding BestScore}" Style="{StaticResource TableCellTextStyle}" HorizontalAlignment="Center"/>
                                 </Grid>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </ScrollViewer>
+
+            <TextBlock Grid.Row="2"
+                       Text="Дані про гравців відсутні"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Top"
+                       Margin="0,30,0,0"
+                       FontSize="22"
+                       Foreground="{StaticResource TextPrimaryBrush}">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasItems, ElementName=PlayersStatsList}" Value="False">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
         </Grid>
 
-        <Grid Grid.Row="4"
-              Visibility="{Binding IsCriteriaTabSelected, Converter={StaticResource BoolToVis}}">
+        <Grid Grid.Row="5" Visibility="{Binding IsCriteriaTabSelected, Converter={StaticResource BoolToVis}}">
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <Border Grid.Row="0"
-                    Background="White"
-                    CornerRadius="10"
-                    Padding="20,12"
-                    Margin="0,0,0,10">
+            <Border Grid.Row="0" Style="{StaticResource TableHeaderBorderStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="50" />
-                        <ColumnDefinition Width="1.4*" />
-                        <ColumnDefinition Width="1.8*" />
-                        <ColumnDefinition Width="1.8*" />
+                        <ColumnDefinition Width="100"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="260"/>
+                        <ColumnDefinition Width="260"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock Grid.Column="0" Text="№" FontSize="15" Foreground="Black" />
-                    <TextBlock Grid.Column="1" Text="Критерій" FontSize="15" Foreground="Black" />
-                    <TextBlock Grid.Column="2" Text="Найменше балів" FontSize="15" Foreground="Black" />
-                    <TextBlock Grid.Column="3" Text="Найбільше балів" FontSize="15" Foreground="Black" />
+                    <TextBlock Text="Номер" Style="{StaticResource TableHeaderTextStyle}"/>
+                    <TextBlock Grid.Column="1" Text="Критерій" Style="{StaticResource TableHeaderTextStyle}"/>
+                    <TextBlock Grid.Column="2" Text="Мін. бал" Style="{StaticResource TableHeaderTextStyle}" HorizontalAlignment="Center"/>
+                    <TextBlock Grid.Column="3" Text="Макс. бал" Style="{StaticResource TableHeaderTextStyle}" HorizontalAlignment="Center"/>
                 </Grid>
             </Border>
 
@@ -252,49 +206,44 @@
                 <ItemsControl ItemsSource="{Binding Criteria}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="#B4BEFA"
-                                    CornerRadius="10"
-                                    Padding="20,14"
-                                    Margin="0,0,0,10">
+                            <Border Style="{StaticResource TableRowBorderStyle}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="50" />
-                                        <ColumnDefinition Width="1.4*" />
-                                        <ColumnDefinition Width="1.8*" />
-                                        <ColumnDefinition Width="1.8*" />
+                                        <ColumnDefinition Width="100"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="260"/>
+                                        <ColumnDefinition Width="260"/>
                                     </Grid.ColumnDefinitions>
 
-                                    <TextBlock Grid.Column="0"
-                                               Text="{Binding Index}"
-                                               FontSize="16"
-                                               VerticalAlignment="Center"
-                                               Foreground="Black" />
-                                    <TextBlock Grid.Column="1"
-                                               Text="{Binding CriterionName}"
-                                               FontSize="16"
-                                               VerticalAlignment="Center"
-                                               TextWrapping="Wrap"
-                                               Margin="0,0,12,0"
-                                               Foreground="Black" />
-                                    <TextBlock Grid.Column="2"
-                                               Text="{Binding MinSummary}"
-                                               FontSize="15"
-                                               VerticalAlignment="Center"
-                                               TextWrapping="Wrap"
-                                               Margin="0,0,12,0"
-                                               Foreground="Black" />
-                                    <TextBlock Grid.Column="3"
-                                               Text="{Binding MaxSummary}"
-                                               FontSize="15"
-                                               VerticalAlignment="Center"
-                                               TextWrapping="Wrap"
-                                               Foreground="Black" />
+                                    <TextBlock Text="{Binding Index}" Style="{StaticResource TableCellTextStyle}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding CriterionName}" Style="{StaticResource TableCellTextStyle}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding MinSummary}" Style="{StaticResource TableCellTextStyle}" HorizontalAlignment="Center" TextWrapping="Wrap"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding MaxSummary}" Style="{StaticResource TableCellTextStyle}" HorizontalAlignment="Center" TextWrapping="Wrap"/>
                                 </Grid>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </ScrollViewer>
+
+            <TextBlock Grid.Row="1"
+                       Text="Статистика за критеріями відсутня"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Top"
+                       Margin="0,30,0,0"
+                       FontSize="22"
+                       Foreground="{StaticResource TextPrimaryBrush}">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasCriteria}" Value="False">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
         </Grid>
     </Grid>
 </UserControl>

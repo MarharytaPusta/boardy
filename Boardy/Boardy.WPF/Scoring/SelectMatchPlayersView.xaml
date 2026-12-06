@@ -1,14 +1,11 @@
 ﻿<UserControl x:Class="Boardy.WPF.Scoring.SelectMatchPlayersView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="#9597FF">
+             Background="{StaticResource AppBackgroundBrush}">
 
-    <UserControl.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
-    </UserControl.Resources>
-
-    <Grid Margin="35">
+    <Grid Margin="35" MaxWidth="1360">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -18,134 +15,101 @@
         <Grid>
             <Button Content="Додати гравця"
                     Command="{Binding NavigateToCreatePlayerCommand}"
-                    Background="#FF8A80" Foreground="White"
-                    FontSize="20" FontWeight="DemiBold"
-                    Padding="15,8" BorderThickness="0"
+                    Style="{StaticResource SecondaryButtonStyle}"
                     HorizontalAlignment="Left"/>
 
             <TextBlock Text="Хто гратиме?"
-                       FontSize="42" Foreground="Black"
-                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                       Style="{StaticResource PageTitleStyle}"/>
 
             <Button Content="Назад"
                     Command="{Binding GoBackCommand}"
-                    Background="#FF5E5E" Foreground="White"
-                    FontSize="20" Padding="20,8"
-                    BorderThickness="0" HorizontalAlignment="Right"/>
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    HorizontalAlignment="Right"/>
         </Grid>
 
-        <Border Grid.Row="1" Background="White" CornerRadius="6" Margin="0,20,0,10" HorizontalAlignment="Stretch" MinHeight="40">
-            <StackPanel Orientation="Horizontal" Margin="20,8">
-                <TextBlock Text="Сортувати за" FontSize="18" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                <ComboBox Width="120" FontSize="16"
+        <Border Grid.Row="1" Style="{StaticResource FilterBarBorderStyle}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Сортувати за:" Style="{StaticResource FormLabelStyle}" Margin="0,0,12,0"/>
+                <ComboBox Width="170"
                           SelectedIndex="{Binding SortIndex}"
-                          Background="#C8CAFF" BorderThickness="0" Padding="5">
+                          Style="{StaticResource AppComboBoxStyle}">
                     <ComboBoxItem Content="Оберіть"/>
-                    <ComboBoxItem Content="Ім'я"/>
-                    <ComboBoxItem Content="Номер"/>
+                    <ComboBoxItem Content="Ім'ям"/>
+                    <ComboBoxItem Content="Номером"/>
                 </ComboBox>
             </StackPanel>
         </Border>
 
-        <Border Grid.Row="2" Background="White" CornerRadius="6" Padding="20,12" Margin="0,0,0,5">
+        <TextBlock Grid.Row="2"
+                   Text="{Binding ErrorMessage}"
+                   Style="{StaticResource InlineErrorTextStyle}"
+                   Margin="0,0,0,8"/>
+
+        <Border Grid.Row="3" Style="{StaticResource TableHeaderBorderStyle}" Margin="0,0,16,6">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="120"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="45"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Номер" FontSize="20" Foreground="Black"/>
-                <TextBlock Grid.Column="1" Text="Ім'я" FontSize="20" Foreground="Black"/>
+                <TextBlock Text="Номер" Style="{StaticResource TableHeaderTextStyle}"/>
+                <TextBlock Grid.Column="1" Text="Ім'я" Style="{StaticResource TableHeaderTextStyle}"/>
             </Grid>
         </Border>
 
-        <TextBlock Grid.Row="3" Text="{Binding ErrorMessage}" Foreground="#FF5E5E" FontSize="16" HorizontalAlignment="Center"/>
-
-        <Grid Grid.Row="3">
-                <ListBox ItemsSource="{Binding Players}" 
-                         SelectionMode="Multiple"
-                         Background="Transparent" BorderThickness="0"
-                         HorizontalContentAlignment="Stretch"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                         ScrollViewer.VerticalScrollBarVisibility="Hidden"
-                         Margin="0,0,0,80">
-                    <ListBox.ItemContainerStyle>
-                        <Style TargetType="ListBoxItem">
-                            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
-                            <Setter Property="Padding" Value="0"/>
-                            <Setter Property="Margin" Value="0,5"/>
-                            <Setter Property="BorderThickness" Value="0"/>
-                            <Setter Property="Background" Value="Transparent"/>
-                        </Style>
-                    </ListBox.ItemContainerStyle>
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <Border x:Name="Bd" Background="#C8CAFF" CornerRadius="6" Padding="20,12">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="120"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="45"/>
-                                    </Grid.ColumnDefinitions>
-
-                                    <TextBlock Text="{Binding Number}" FontSize="22" Foreground="Black"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="22" Foreground="Black"/>
-                                <Menu Grid.Column="2"
-                                      Background="Transparent"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Center">
-                                    <MenuItem Header="⋮"
-                                        Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                        Foreground="White"
-                                        FontSize="28"
-                                        Padding="0"
-                                        Background="Transparent"
-                                        BorderThickness="0">
-                                        <MenuItem Header="Редагувати"
-                                            Command="{Binding Tag.NavigateToEditPlayerCommand, RelativeSource={RelativeSource AncestorType=MenuItem}}"
-                                            CommandParameter="{Binding}"
-                                            Foreground="Black"
-                                            FontSize="16"
-                                            FontWeight="DemiBold"
-                                            MinWidth="130"
-                                            Padding="10,6"/>
-                                        <MenuItem Header="Видалити"
-                                            Command="{Binding Tag.DeletePlayerCommand, RelativeSource={RelativeSource AncestorType=MenuItem}}"
-                                            CommandParameter="{Binding}"
-                                            Visibility="{Binding Tag.IsAdminMode, RelativeSource={RelativeSource AncestorType=MenuItem}, Converter={StaticResource BoolToVis}}"
-                                            Foreground="Black"
-                                            FontSize="16"
-                                            FontWeight="DemiBold"
-                                            MinWidth="130"
-                                            Padding="10,6"/>
-                                    </MenuItem>
-                                </Menu>
-                            </Grid>
-                            </Border>
-                            <DataTemplate.Triggers>
-                                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
-                                    <Setter TargetName="Bd" Property="Background" Value="#E4E4FF"/>
-                                    <Setter TargetName="Bd" Property="BorderBrush" Value="White"/>
-                                    <Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
-                                </DataTrigger>
-                            </DataTemplate.Triggers>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-
-            <Button Content="Почати гру"
-                    Command="{Binding NextStepCommand}"
-                    Background="#FF5E5E" Foreground="White"
-                    FontSize="24" FontWeight="DemiBold"
-                    Padding="40,10" BorderThickness="0"
-                    VerticalAlignment="Bottom" HorizontalAlignment="Center"
-                    Margin="0,0,0,20">
-                <Button.Resources>
-                    <Style TargetType="Border">
-                        <Setter Property="CornerRadius" Value="8"/>
+        <Grid Grid.Row="4">
+            <ListBox ItemsSource="{Binding Players}"
+                     SelectionMode="Multiple"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     HorizontalContentAlignment="Stretch"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     Margin="0,0,0,84">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource SelectableRowListBoxItemStyle}">
+                        <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
                     </Style>
-                </Button.Resources>
-            </Button>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="120"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="45"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Text="{Binding Number}" Style="{StaticResource TableCellTextStyle}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Name}" Style="{StaticResource TableCellTextStyle}" TextTrimming="CharacterEllipsis"/>
+
+                            <Menu Grid.Column="2" Background="Transparent" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <MenuItem Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          Style="{StaticResource ActionMenuDotsItemStyle}">
+                                    <MenuItem Header="Редагувати"
+                                              Command="{Binding Tag.NavigateToEditPlayerCommand, RelativeSource={RelativeSource AncestorType=MenuItem}}"
+                                              CommandParameter="{Binding}"
+                                              Style="{StaticResource ActionSubMenuItemStyle}"/>
+                                    <MenuItem Header="Видалити"
+                                              Command="{Binding Tag.DeletePlayerCommand, RelativeSource={RelativeSource AncestorType=MenuItem}}"
+                                              CommandParameter="{Binding}"
+                                              Visibility="{Binding Tag.IsAdminMode, RelativeSource={RelativeSource AncestorType=MenuItem}, Converter={StaticResource BoolToVis}}"
+                                              Style="{StaticResource ActionSubMenuItemStyle}"/>
+                                </MenuItem>
+                            </Menu>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <Button Content="Далі"
+                    Command="{Binding NextStepCommand}"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    FontSize="22"
+                    Padding="44,12"
+                    VerticalAlignment="Bottom"
+                    HorizontalAlignment="Center"
+                    Margin="0,0,0,12"/>
         </Grid>
     </Grid>
 </UserControl>

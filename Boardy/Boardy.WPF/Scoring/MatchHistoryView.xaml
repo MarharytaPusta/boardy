@@ -1,13 +1,9 @@
 <UserControl x:Class="Boardy.WPF.Scoring.MatchHistoryView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="#9597FF">
+             Background="{StaticResource AppBackgroundBrush}">
 
-    <UserControl.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
-    </UserControl.Resources>
-
-    <Grid Margin="35">
+    <Grid Margin="35" MaxWidth="1360">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -17,27 +13,19 @@
 
         <Grid>
             <TextBlock Text="Історія партій"
-                        FontSize="42"
-                        Foreground="Black"
-                        HorizontalAlignment="Center"/>
+                       Style="{StaticResource PageTitleStyle}"/>
             <Button Content="Назад"
                     Command="{Binding GoBackCommand}"
-                    Background="#FF5E5E"
-                    Foreground="White"
-                    FontSize="20"
-                    Padding="20,8"
-                    BorderThickness="0"
+                    Style="{StaticResource PrimaryButtonStyle}"
                     HorizontalAlignment="Right"/>
         </Grid>
 
         <TextBlock Grid.Row="1"
-                    Text="{Binding ErrorMessage}"
-                    Foreground="#FF5E5E"
-                    FontSize="16"
-                    HorizontalAlignment="Center"
-                    Margin="0,20,0,10"/>
+                   Text="{Binding ErrorMessage}"
+                   Style="{StaticResource InlineErrorTextStyle}"
+                   Margin="0,16,0,8"/>
 
-        <Border Grid.Row="2" Background="White" CornerRadius="6" Padding="20,12" Margin="0,0,0,5">
+        <Border Grid.Row="2" Style="{StaticResource TableHeaderBorderStyle}" Margin="0,16,0,6">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="80"/>
@@ -47,19 +35,19 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="45"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="№" FontSize="18" Foreground="Black"/>
-                <TextBlock Grid.Column="1" Text="Гра" FontSize="18" Foreground="Black"/>
-                <TextBlock Grid.Column="2" Text="Дата" FontSize="18" Foreground="Black"/>
-                <TextBlock Grid.Column="3" Text="Учасники" FontSize="18" Foreground="Black"/>
-                <TextBlock Grid.Column="4" Text="Переможці" FontSize="18" Foreground="Black"/>
+                <TextBlock Text="№" Style="{StaticResource TableHeaderTextStyle}"/>
+                <TextBlock Grid.Column="1" Text="Гра" Style="{StaticResource TableHeaderTextStyle}"/>
+                <TextBlock Grid.Column="2" Text="Дата" Style="{StaticResource TableHeaderTextStyle}"/>
+                <TextBlock Grid.Column="3" Text="Учасники" Style="{StaticResource TableHeaderTextStyle}"/>
+                <TextBlock Grid.Column="4" Text="Переможці" Style="{StaticResource TableHeaderTextStyle}"/>
             </Grid>
         </Border>
 
-        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Hidden">
+        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
             <ItemsControl ItemsSource="{Binding Matches}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="#C8CAFF" CornerRadius="6" Margin="0,5" Padding="20,12">
+                        <Border Style="{StaticResource TableRowBorderStyle}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="80"/>
@@ -69,39 +57,24 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="45"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding Number}" FontSize="18" Foreground="Black"/>
-                                <TextBlock Grid.Column="1" Text="{Binding GameName}" FontSize="18" Foreground="Black"/>
-                                <TextBlock Grid.Column="2" Text="{Binding Date}" FontSize="18" Foreground="Black"/>
-                                <TextBlock Grid.Column="3" Text="{Binding Participants}" FontSize="18" Foreground="Black" TextWrapping="Wrap"/>
-                                <TextBlock Grid.Column="4" Text="{Binding Winners}" FontSize="18" Foreground="Black" TextWrapping="Wrap"/>
-                                <Menu Grid.Column="5"
-                                        Background="Transparent"
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center">
-                                    <MenuItem Header="⋮"
-                                                Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                Foreground="White"
-                                                FontSize="28"
-                                                Padding="0"
-                                                Background="Transparent"
-                                                BorderThickness="0">
+                                <TextBlock Text="{Binding Number}" Style="{StaticResource TableCellTextStyle}" FontSize="18"/>
+                                <TextBlock Grid.Column="1" Text="{Binding GameName}" Style="{StaticResource TableCellTextStyle}" FontSize="18" TextWrapping="Wrap"/>
+                                <TextBlock Grid.Column="2" Text="{Binding Date}" Style="{StaticResource TableCellTextStyle}" FontSize="18"/>
+                                <TextBlock Grid.Column="3" Text="{Binding Participants}" Style="{StaticResource TableCellTextStyle}" FontSize="18" TextWrapping="Wrap"/>
+                                <TextBlock Grid.Column="4" Text="{Binding Winners}" Style="{StaticResource TableCellTextStyle}" FontSize="18" TextWrapping="Wrap"/>
+
+                                <Menu Grid.Column="5" Background="Transparent" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <MenuItem Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                              Style="{StaticResource ActionMenuDotsItemStyle}">
                                         <MenuItem Header="Редагувати"
-                                                    Command="{Binding Tag.EditMatchCommand, RelativeSource={RelativeSource AncestorType=MenuItem}}"
-                                                    CommandParameter="{Binding}"
-                                                    Foreground="Black"
-                                                    FontSize="16"
-                                                    FontWeight="DemiBold"
-                                                    MinWidth="130"
-                                                    Padding="10,6"/>
+                                                  Command="{Binding Tag.EditMatchCommand, RelativeSource={RelativeSource AncestorType=MenuItem}}"
+                                                  CommandParameter="{Binding}"
+                                                  Style="{StaticResource ActionSubMenuItemStyle}"/>
                                         <MenuItem Header="Видалити"
                                                   Command="{Binding Tag.DeleteMatchCommand, RelativeSource={RelativeSource AncestorType=MenuItem}}"
                                                   CommandParameter="{Binding}"
                                                   Visibility="{Binding Tag.IsAdminMode, RelativeSource={RelativeSource AncestorType=MenuItem}, Converter={StaticResource BoolToVis}}"
-                                                  Foreground="Black"
-                                                  FontSize="16"
-                                                  FontWeight="DemiBold"
-                                                  MinWidth="130"
-                                                  Padding="10,6"/>
+                                                  Style="{StaticResource ActionSubMenuItemStyle}"/>
                                     </MenuItem>
                                 </Menu>
                             </Grid>

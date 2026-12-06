@@ -3,13 +3,17 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:home="clr-namespace:Boardy.WPF.Home"
         xmlns:auth="clr-namespace:Boardy.WPF.Authentication"
-         xmlns:player="clr-namespace:Boardy.WPF.Player"
-         xmlns:statistics="clr-namespace:Boardy.WPF.Statistics"
+        xmlns:player="clr-namespace:Boardy.WPF.Player"
+        xmlns:statistics="clr-namespace:Boardy.WPF.Statistics"
         xmlns:gameCatalog="clr-namespace:Boardy.WPF.GameCatalog"
         xmlns:scoring="clr-namespace:Boardy.WPF.Scoring"
-         xmlns:catalog="clr-namespace:Boardy.WPF.GameCatalog"
-         xmlns:backup="clr-namespace:Boardy.WPF.DatabaseBackup"
-        Title="Boardy" Height="700" Width="900" WindowStartupLocation="CenterScreen">
+        xmlns:backup="clr-namespace:Boardy.WPF.DatabaseBackup"
+        Title="Boardy"
+        WindowState="Maximized"
+        WindowStartupLocation="CenterScreen"
+        MinWidth="960"
+        MinHeight="680"
+        Background="{StaticResource AppBackgroundBrush}">
 
     <Window.Resources>
         <DataTemplate DataType="{x:Type home:HomeViewModel}">
@@ -42,6 +46,12 @@
         <DataTemplate DataType="{x:Type gameCatalog:GameCatalogViewModel}">
             <gameCatalog:GameCatalogView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type gameCatalog:UpdateGameViewModel}">
+            <gameCatalog:UpdateGameView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type gameCatalog:CreateScoreTemplateViewModel}">
+            <gameCatalog:CreateScoreTemplateView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type scoring:SelectMatchPlayersViewModel}">
             <scoring:SelectMatchPlayersView/>
         </DataTemplate>
@@ -56,12 +66,6 @@
         </DataTemplate>
         <DataTemplate DataType="{x:Type scoring:MatchHistoryViewModel}">
             <scoring:MatchHistoryView/>
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type catalog:UpdateGameViewModel}">
-            <catalog:UpdateGameView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type catalog:CreateScoreTemplateViewModel}">
-            <catalog:CreateScoreTemplateView />
         </DataTemplate>
         <DataTemplate DataType="{x:Type backup:DatabaseBackupViewModel}">
             <backup:DatabaseBackupView />

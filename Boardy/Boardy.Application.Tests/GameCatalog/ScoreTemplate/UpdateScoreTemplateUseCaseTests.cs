@@ -1,6 +1,7 @@
 ﻿using Boardy.Application.Authentication.Admin;
 using Boardy.Application.GameCatalog.Game;
 using Boardy.Application.GameCatalog.ScoreTemplate;
+using Boardy.Application.Scoring;
 using Boardy.Domain.Entities;
 using Boardy.Domain.Enums;
 using Microsoft.Extensions.Logging;
@@ -15,6 +16,7 @@ namespace Boardy.Application.Tests.GameCatalog.ScoreTemplate;
 public class UpdateScoreTemplateUseCaseTests
 {
     private readonly Mock<IGameRepository> _gameRepositoryMock;
+    private readonly Mock<IMatchRepository> _matchRepositoryMock;
     private readonly Mock<IUserSession> _userSessionMock;
     private readonly Mock<ILogger<UpdateScoreTemplateUseCase>> _loggerMock;
     private readonly UpdateScoreTemplateUseCase _useCase;
@@ -22,6 +24,7 @@ public class UpdateScoreTemplateUseCaseTests
     public UpdateScoreTemplateUseCaseTests()
     {
         _gameRepositoryMock = new Mock<IGameRepository>();
+        _matchRepositoryMock = new Mock<IMatchRepository>();
         _userSessionMock = new Mock<IUserSession>();
         _loggerMock = new Mock<ILogger<UpdateScoreTemplateUseCase>>();
 
@@ -29,6 +32,7 @@ public class UpdateScoreTemplateUseCaseTests
 
         _useCase = new UpdateScoreTemplateUseCase(
             _gameRepositoryMock.Object,
+            _matchRepositoryMock.Object,
             _userSessionMock.Object,
             _loggerMock.Object);
     }

@@ -1,9 +1,9 @@
 <UserControl x:Class="Boardy.WPF.Statistics.PlayerStatisticsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="#9597FF">
+             Background="{StaticResource AppBackgroundBrush}">
 
-    <Grid Margin="35">
+    <Grid Margin="35" MaxWidth="1360">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -14,177 +14,136 @@
         </Grid.RowDefinitions>
 
         <Grid>
-            <TextBlock Text="Статистика гравця"
-                       FontSize="42"
-                       Foreground="Black"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Center"/>
+            <StackPanel HorizontalAlignment="Center">
+                <TextBlock Text="{Binding PlayerName}"
+                           Style="{StaticResource PageTitleStyle}"
+                           TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="Персональна статистика гравця"
+                           Style="{StaticResource PageSubtitleStyle}"/>
+            </StackPanel>
 
             <Button Content="Назад"
                     Command="{Binding GoBackCommand}"
-                    Background="#FF5E5E"
-                    Foreground="White"
-                    FontSize="20"
-                    Padding="20,8"
-                    BorderThickness="0"
-                    HorizontalAlignment="Right"/>
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"/>
         </Grid>
 
-        <Border Grid.Row="1"
-                Background="White"
-                CornerRadius="6"
-                Padding="20,12"
-                Margin="0,20,0,10">
+        <Grid Grid.Row="1" Margin="0,20,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource HighlightBannerStyle}" Padding="18,12">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Text="Усього ігор" FontSize="16" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding PlayedGamesCount}" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource HighlightBannerStyle}" Padding="18,12">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Text="Усього партій" FontSize="16" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding PlayedMatchesCount}" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="4" Style="{StaticResource HighlightBannerStyle}" Padding="18,12">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Text="Усього перемог" FontSize="16" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding WinsCount}" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2" Style="{StaticResource FilterBarBorderStyle}" Margin="0,6,0,10">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="120"/>
-                    <ColumnDefinition Width="120"/>
-                    <ColumnDefinition Width="120"/>
-                </Grid.ColumnDefinitions>
-
-                <TextBlock Text="{Binding PlayerName}"
-                           FontSize="24"
-                           FontWeight="DemiBold"
-                           Foreground="Black"
-                           VerticalAlignment="Center"/>
-                <StackPanel Grid.Column="1">
-                    <TextBlock Text="Ігри" FontSize="16" Foreground="Black" HorizontalAlignment="Center"/>
-                    <TextBlock Text="{Binding PlayedGamesCount}" FontSize="22" Foreground="Black" HorizontalAlignment="Center"/>
-                </StackPanel>
-                <StackPanel Grid.Column="2">
-                    <TextBlock Text="Партії" FontSize="16" Foreground="Black" HorizontalAlignment="Center"/>
-                    <TextBlock Text="{Binding PlayedMatchesCount}" FontSize="22" Foreground="Black" HorizontalAlignment="Center"/>
-                </StackPanel>
-                <StackPanel Grid.Column="3">
-                    <TextBlock Text="Перемоги" FontSize="16" Foreground="Black" HorizontalAlignment="Center"/>
-                    <TextBlock Text="{Binding WinsCount}" FontSize="22" Foreground="Black" HorizontalAlignment="Center"/>
-                </StackPanel>
-            </Grid>
-        </Border>
-
-        <TextBlock Grid.Row="2"
-                   Text="{Binding ErrorMessage}"
-                   Foreground="#FF5E5E"
-                   FontSize="16"
-                   HorizontalAlignment="Center"
-                   Margin="0,0,0,10"/>
-
-        <Border Grid.Row="3"
-                Background="White"
-                CornerRadius="6"
-                Padding="20,10"
-                Margin="0,0,0,10">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="15"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="260"/>
                 </Grid.ColumnDefinitions>
 
-                <Grid Grid.Column="0" Margin="0,0,20,0">
-                    <TextBox x:Name="SearchBox"
-                             Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
-                             FontSize="16"
-                             Padding="10,5"
-                             VerticalContentAlignment="Center"
-                             BorderBrush="#CCCCCC"
-                             BorderThickness="1"/>
-                    <TextBlock Text="Пошук за назвою гри..."
-                               FontSize="16"
-                               Foreground="#888888"
-                               Margin="12,0,0,0"
-                               VerticalAlignment="Center"
-                               IsHitTestVisible="False">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                </Grid>
+                <TextBlock Text="Сортувати за:" Style="{StaticResource FormLabelStyle}"/>
 
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Сортувати за"
-                               FontSize="16"
-                               Foreground="Black"
-                               VerticalAlignment="Center"
-                               Margin="0,0,12,0"/>
-                    <ComboBox ItemsSource="{Binding SortOptions}"
-                              SelectedItem="{Binding SelectedSortOption}"
-                              Width="210"
-                              Height="34"
-                              FontSize="15"
-                              VerticalContentAlignment="Center"/>
-                </StackPanel>
+                <ComboBox Grid.Column="2"
+                          Width="220"
+                          ItemsSource="{Binding SortOptions}"
+                          SelectedItem="{Binding SelectedSortOption}"
+                          Style="{StaticResource AppComboBoxStyle}"/>
+
+                <TextBox Grid.Column="4"
+                         Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                         Tag="Пошук за назвою..."
+                         Style="{StaticResource AppTextBoxStyle}"/>
             </Grid>
         </Border>
 
-        <Border Grid.Row="4"
-                Background="White"
-                CornerRadius="6"
-                Padding="20,12"
-                Margin="0,0,0,5">
+        <TextBlock Grid.Row="3"
+                   Text="{Binding ErrorMessage}"
+                   Style="{StaticResource InlineErrorTextStyle}"
+                   Margin="0,0,0,8"/>
+
+        <Border Grid.Row="4" Style="{StaticResource TableHeaderBorderStyle}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="160"/>
-                    <ColumnDefinition Width="160"/>
+                    <ColumnDefinition Width="200"/>
+                    <ColumnDefinition Width="200"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Text="Гра" FontSize="18" Foreground="Black"/>
-                <TextBlock Grid.Column="1" Text="Партії" FontSize="18" Foreground="Black"/>
-                <TextBlock Grid.Column="2" Text="Перемоги" FontSize="18" Foreground="Black"/>
+                <TextBlock Text="Назва гри" Style="{StaticResource TableHeaderTextStyle}"/>
+                <TextBlock Grid.Column="1" Text="Зіграно партій" Style="{StaticResource TableHeaderTextStyle}" HorizontalAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="Перемоги" Style="{StaticResource TableHeaderTextStyle}" HorizontalAlignment="Center"/>
             </Grid>
         </Border>
 
-        <Grid Grid.Row="5">
-            <ScrollViewer VerticalScrollBarVisibility="Hidden">
-                <ItemsControl x:Name="GamesList" ItemsSource="{Binding Games}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border Background="#C8CAFF"
-                                    CornerRadius="6"
-                                    Margin="0,5"
-                                    Padding="20,12">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="160"/>
-                                        <ColumnDefinition Width="160"/>
-                                    </Grid.ColumnDefinitions>
+        <ScrollViewer Grid.Row="5" VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="PlayerGamesList" ItemsSource="{Binding Games}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource TableRowBorderStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="200"/>
+                                    <ColumnDefinition Width="200"/>
+                                </Grid.ColumnDefinitions>
 
-                                    <TextBlock Text="{Binding GameName}" FontSize="20" Foreground="Black"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding PlayedMatchesCount}" FontSize="20" Foreground="Black"/>
-                                    <TextBlock Grid.Column="2" Text="{Binding WinsCount}" FontSize="20" Foreground="Black"/>
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
+                                <TextBlock Text="{Binding GameName}" Style="{StaticResource TableCellTextStyle}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="1" Text="{Binding PlayedMatchesCount}" Style="{StaticResource TableCellTextStyle}" HorizontalAlignment="Center"/>
+                                <TextBlock Grid.Column="2" Text="{Binding WinsCount}" Style="{StaticResource TableCellTextStyle}" HorizontalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
 
-            <TextBlock Text="{Binding EmptyStateMessage}"
-                       FontSize="22"
-                       Foreground="Black"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Top"
-                       Margin="0,30,0,0">
-                <TextBlock.Style>
-                    <Style TargetType="TextBlock">
-                        <Setter Property="Visibility" Value="Collapsed"/>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding HasItems, ElementName=GamesList}" Value="False">
-                                <Setter Property="Visibility" Value="Visible"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </TextBlock.Style>
-            </TextBlock>
-        </Grid>
+        <TextBlock Grid.Row="5"
+                   Text="{Binding EmptyStateMessage}"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Top"
+                   Margin="0,30,0,0"
+                   FontSize="22"
+                   Foreground="{StaticResource TextPrimaryBrush}"
+                   Panel.ZIndex="1">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasItems, ElementName=PlayerGamesList}" Value="False">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
     </Grid>
 </UserControl>

@@ -1,77 +1,50 @@
 ﻿<UserControl x:Class="Boardy.WPF.Home.HomeView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="#9597FF">
+             Background="{StaticResource AppBackgroundBrush}">
 
-    <UserControl.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
-    </UserControl.Resources>
+    <Grid Margin="35">
+        <Button Content="{Binding AdminButtonText}"
+                Command="{Binding AdminActionCommand}"
+                Style="{StaticResource SecondaryButtonStyle}"
+                FontSize="15"
+                Padding="16,8"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"/>
 
-    <Grid>
-        <Button Content="{Binding AdminButtonText}" 
-            Command="{Binding AdminActionCommand}"
-            HorizontalAlignment="Right" 
-            VerticalAlignment="Top" 
-            Margin="15" 
-            Padding="15,5"
-            Background="#FF8A80" 
-            Foreground="White" 
-            FontSize="14" 
-            BorderThickness="0"/>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="460">
+            <TextBlock Text="Boardy"
+                       FontSize="56"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource TextPrimaryBrush}"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,28"/>
 
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="450">
+            <Button Content="Почати гру"
+                    Command="{Binding NavigateToSelectMatchPlayersCommand}"
+                    Style="{StaticResource HeroPrimaryButtonStyle}"
+                    Margin="0,0,0,14"/>
 
-            <Button Content="Почати гру" 
-                Command="{Binding NavigateToSelectMatchPlayersCommand}"
-                Background="#FF5252" 
-                Foreground="White" 
-                FontSize="42" 
-                FontWeight="Bold"
-                Padding="10,15"
-                Margin="0,0,0,10"
-                BorderThickness="0"/>
-
-            <Button Content="Усі гравці" 
-                 Command="{Binding NavigateToPlayersCommand}"
-                Background="#FF8A80" 
-                Foreground="White" 
-                FontSize="28" 
-                FontWeight="DemiBold"
-                Padding="10,10"
-                 BorderThickness="0"/>
+            <Button Content="Усі гравці"
+                    Command="{Binding NavigateToPlayersCommand}"
+                    Style="{StaticResource HomeMenuButtonStyle}"
+                    Margin="0,0,0,12"/>
 
             <Button Content="Каталог ігор"
-                Command="{Binding NavigateToGameCatalogCommand}"
-                Background="#FF8A80"
-                Foreground="White"
-                FontSize="28"
-                FontWeight="DemiBold"
-                Padding="10,10"
-                Margin="0,10,0,0"
-                BorderThickness="0"/>
+                    Command="{Binding NavigateToGameCatalogCommand}"
+                    Style="{StaticResource HomeMenuButtonStyle}"
+                    Margin="0,0,0,12"/>
 
             <Button Content="Історія партій"
-                 Command="{Binding NavigateToMatchHistoryCommand}"
-                 Visibility="{Binding IsAdminMode, Converter={StaticResource BoolToVis}}"
-                Background="#FF8A80"
-                Foreground="White"
-                FontSize="28"
-                FontWeight="DemiBold"
-                Padding="10,10"
-                 Margin="0,10,0,0"
-                 BorderThickness="0"/>
+                    Command="{Binding NavigateToMatchHistoryCommand}"
+                    Visibility="{Binding IsAdminMode, Converter={StaticResource BoolToVis}}"
+                    Style="{StaticResource HomeMenuButtonStyle}"
+                    Margin="0,0,0,12"/>
 
             <Button Content="Створити резервну копію"
-                Command="{Binding NavigateToDatabaseBackupCommand}"
-                Visibility="{Binding IsAdminMode, Converter={StaticResource BoolToVis}}"
-                Background="#FF8A80"
-                Foreground="White"
-                FontSize="28"
-                FontWeight="DemiBold"
-                Padding="10,10"
-                Margin="0,10,0,0"
-                BorderThickness="0"/>
-
+                    Command="{Binding NavigateToDatabaseBackupCommand}"
+                    Visibility="{Binding IsAdminMode, Converter={StaticResource BoolToVis}}"
+                    Style="{StaticResource HomeMenuButtonStyle}"/>
         </StackPanel>
     </Grid>
 </UserControl>
