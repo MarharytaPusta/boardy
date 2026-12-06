@@ -81,6 +81,7 @@ public partial class SelectMatchPlayersViewModel : ObservableObject
                 IsSelected = isSelected
             });
         }
+        ApplySorting();
     }
 
     [RelayCommand]
@@ -164,9 +165,6 @@ public partial class SelectMatchPlayersViewModel : ObservableObject
         {
             case 1: 
                 sortedList = Players.OrderBy(p => p.Name).ToList();
-                break;
-            case 2:
-                sortedList = Players.OrderBy(p => p.Number).ToList();
                 break;
             default:
                 sortedList = Players.OrderBy(p => p.Number).ToList();

@@ -33,13 +33,13 @@
                            Style="{StaticResource FormLabelStyle}"
                            Margin="0,0,15,0"/>
 
-                <ComboBox Width="210"
+                <ComboBox
                           SelectedIndex="{Binding SortIndex}"
-                          Style="{StaticResource AppComboBoxStyle}">
+                          Style="{StaticResource SortComboBoxStyle}">
                     <ComboBoxItem Content="Ім'ям"/>
                     <ComboBoxItem Content="Кількістю ігор"/>
                     <ComboBoxItem Content="Кількістю партій"/>
-                    <ComboBoxItem Content="Перемогами"/>
+                    <ComboBoxItem Content="Кількістю перемог"/>
                 </ComboBox>
             </StackPanel>
         </Border>

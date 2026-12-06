@@ -74,13 +74,11 @@
                     <TextBlock Grid.Row="1" Text="Сортувати за:" Style="{StaticResource FormLabelStyle}" Margin="0,12,10,0"/>
                     <ComboBox Grid.Row="1" Grid.Column="1"
                   SelectedIndex="{Binding SortIndex}"
-                  Style="{StaticResource AppComboBoxStyle}"
-                  HorizontalAlignment="Left"
-                  Width="240"
+                  Style="{StaticResource SortComboBoxStyle}"
                   Margin="0,12,0,0">
                         <ComboBoxItem Content="За замовчуванням"/>
                         <ComboBoxItem Content="Назвою"/>
-                        <ComboBoxItem Content="Кількістю ігор"/>
+                        <ComboBoxItem Content="Кількістю партій"/>
                     </ComboBox>
                 </Grid>
             </Border>

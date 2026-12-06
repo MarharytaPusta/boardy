@@ -73,10 +73,9 @@
                 <TextBlock Text="Сортувати за:" Style="{StaticResource FormLabelStyle}"/>
 
                 <ComboBox Grid.Column="2"
-                          Width="220"
                           ItemsSource="{Binding SortOptions}"
                           SelectedItem="{Binding SelectedSortOption}"
-                          Style="{StaticResource AppComboBoxStyle}"/>
+                          Style="{StaticResource SortComboBoxStyle}"/>
 
                 <TextBox Grid.Column="4"
                          Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
