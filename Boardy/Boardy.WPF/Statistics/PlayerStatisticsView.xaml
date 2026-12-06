@@ -24,7 +24,7 @@
 
             <Button Content="Назад"
                     Command="{Binding GoBackCommand}"
-                    Style="{StaticResource PrimaryButtonStyle}"
+                    Style="{StaticResource BackButtonStyle}"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Top"/>
         </Grid>
