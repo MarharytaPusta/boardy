@@ -9,6 +9,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
@@ -26,12 +27,23 @@
                         HorizontalAlignment="Right"/>
             </Grid>
 
-            <TextBlock Grid.Row="1"
+            <Border Grid.Row="1" Style="{StaticResource FilterBarBorderStyle}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Сортувати за:" Style="{StaticResource FormLabelStyle}" Margin="0,0,15,0"/>
+                    <ComboBox SelectedIndex="{Binding SortIndex}" Style="{StaticResource SortComboBoxStyle}">
+                        <ComboBoxItem Content="Номером"/>
+                        <ComboBoxItem Content="Назвою"/>
+                        <ComboBoxItem Content="Кількістю партій"/>
+                    </ComboBox>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Grid.Row="2"
                        Text="{Binding ErrorMessage}"
                        Style="{StaticResource InlineErrorTextStyle}"
-                       Margin="0,16,0,0"/>
+                       Margin="0,0,0,8"/>
 
-            <Border Grid.Row="2" Style="{StaticResource TableHeaderBorderStyle}" Margin="0,20,0,6">
+            <Border Grid.Row="3" Style="{StaticResource TableHeaderBorderStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="120"/>
@@ -45,7 +57,7 @@
                 </Grid>
             </Border>
 
-            <Grid Grid.Row="3">
+            <Grid Grid.Row="4">
                 <TextBlock Text="Для обраної кількості гравців ігор не знайдено"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Top"

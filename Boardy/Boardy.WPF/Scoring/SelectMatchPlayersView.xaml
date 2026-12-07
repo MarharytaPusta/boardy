@@ -29,13 +29,12 @@
 
         <Border Grid.Row="1" Style="{StaticResource FilterBarBorderStyle}">
             <StackPanel Orientation="Horizontal">
-                <TextBlock Text="Сортувати за:" Style="{StaticResource FormLabelStyle}" Margin="0,0,12,0"/>
-                <ComboBox Width="170"
+                <TextBlock Text="Сортувати за:" Style="{StaticResource FormLabelStyle}" Margin="0,0,15,0"/>
+                <ComboBox
                           SelectedIndex="{Binding SortIndex}"
-                          Style="{StaticResource AppComboBoxStyle}">
-                    <ComboBoxItem Content="Оберіть"/>
-                    <ComboBoxItem Content="Ім'ям"/>
+                          Style="{StaticResource SortComboBoxStyle}">
                     <ComboBoxItem Content="Номером"/>
+                    <ComboBoxItem Content="Ім'ям"/>
                 </ComboBox>
             </StackPanel>
         </Border>
@@ -45,7 +44,7 @@
                    Style="{StaticResource InlineErrorTextStyle}"
                    Margin="0,0,0,8"/>
 
-        <Border Grid.Row="3" Style="{StaticResource TableHeaderBorderStyle}" Margin="0,0,16,6">
+        <Border Grid.Row="3" Style="{StaticResource TableHeaderBorderStyle}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="120"/>

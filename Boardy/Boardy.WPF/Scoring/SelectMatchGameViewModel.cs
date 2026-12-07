@@ -30,6 +30,9 @@ public partial class SelectMatchGameViewModel : ObservableObject
     private SelectableGameItem? _selectedGame;
 
     [ObservableProperty]
+    private int _sortIndex;
+
+    [ObservableProperty]
     private string _errorMessage = string.Empty;
 
     [ObservableProperty] private bool _isDetailsPopupOpen;
@@ -108,6 +111,30 @@ public partial class SelectMatchGameViewModel : ObservableObject
                         matchesCountByGame.GetValueOrDefault(game.Id, 0),
                         templates);
                 }));
+        ApplySorting();
+    }
+
+    partial void OnSortIndexChanged(int value)
+    {
+        ApplySorting();
+    }
+
+    private void ApplySorting()
+    {
+        var sorted = SortIndex switch
+        {
+            1 => Games.OrderBy(game => game.Name).ThenBy(game => game.Number),
+            2 => Games.OrderByDescending(game => game.MatchesCount).ThenBy(game => game.Name),
+            _ => Games.OrderBy(game => game.Number)
+        };
+
+        var orderedGames = sorted.ToList();
+        for (var index = 0; index < orderedGames.Count; index++)
+        {
+            var currentIndex = Games.IndexOf(orderedGames[index]);
+            if (currentIndex != index)
+                Games.Move(currentIndex, index);
+        }
     }
 
 
