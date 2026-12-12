@@ -33,7 +33,7 @@ public class DeleteScoreTemplateUseCaseTests
     [Fact]
     public async Task ExecuteAsync_WithValidRequestAndMultipleTemplates_DeletesTemplate()
     {
-        var (game, templates) = CreateGameWithTemplates("Базовий", "Доповнення");
+        var (game, templates) = CreateGameWithTemplates("Р‘Р°Р·РѕРІРёР№", "Р”РѕРїРѕРІРЅРµРЅРЅСЏ");
         var templateToDelete = templates[1];
         var remainingTemplate = templates[0];
         var request = new DeleteScoreTemplateRequest(game.Id, templateToDelete.Id);
@@ -62,7 +62,7 @@ public class DeleteScoreTemplateUseCaseTests
         var result = await _useCase.ExecuteAsync(request);
 
         Assert.False(result.IsSuccess);
-        Assert.Equal("Видаляти шаблони підрахунку балів може лише адміністратор.", result.ErrorMessage);
+        Assert.Equal("Р’РёРґР°Р»СЏС‚Рё С€Р°Р±Р»РѕРЅРё РїС–РґСЂР°С…СѓРЅРєСѓ Р±Р°Р»С–РІ РјРѕР¶Рµ Р»РёС€Рµ Р°РґРјС–РЅС–СЃС‚СЂР°С‚РѕСЂ.", result.ErrorMessage);
         _gameRepositoryMock.Verify(repository => repository.GetByIdAsync(It.IsAny<Guid>()), Times.Never);
         _gameRepositoryMock.Verify(repository => repository.UpdateAsync(It.IsAny<DomainGame>()), Times.Never);
     }
@@ -75,7 +75,7 @@ public class DeleteScoreTemplateUseCaseTests
         var result = await _useCase.ExecuteAsync(request);
 
         Assert.False(result.IsSuccess);
-        Assert.Equal("Некоректний ідентифікатор гри.", result.ErrorMessage);
+        Assert.Equal("РќРµРєРѕСЂРµРєС‚РЅРёР№ С–РґРµРЅС‚РёС„С–РєР°С‚РѕСЂ РіСЂРё.", result.ErrorMessage);
         _gameRepositoryMock.Verify(repository => repository.GetByIdAsync(It.IsAny<Guid>()), Times.Never);
     }
 
@@ -87,7 +87,7 @@ public class DeleteScoreTemplateUseCaseTests
         var result = await _useCase.ExecuteAsync(request);
 
         Assert.False(result.IsSuccess);
-        Assert.Equal("Некоректний ідентифікатор шаблону.", result.ErrorMessage);
+        Assert.Equal("РќРµРєРѕСЂРµРєС‚РЅРёР№ С–РґРµРЅС‚РёС„С–РєР°С‚РѕСЂ С€Р°Р±Р»РѕРЅСѓ.", result.ErrorMessage);
         _gameRepositoryMock.Verify(repository => repository.GetByIdAsync(It.IsAny<Guid>()), Times.Never);
     }
 
@@ -104,7 +104,7 @@ public class DeleteScoreTemplateUseCaseTests
         var result = await _useCase.ExecuteAsync(request);
 
         Assert.False(result.IsSuccess);
-        Assert.Equal("Гру не знайдено в базі даних.", result.ErrorMessage);
+        Assert.Equal("Р“СЂСѓ РЅРµ Р·РЅР°Р№РґРµРЅРѕ РІ Р±Р°Р·С– РґР°РЅРёС….", result.ErrorMessage);
         _matchRepositoryMock.Verify(
             repository => repository.ExistsByScoreTemplateIdAsync(It.IsAny<Guid>()),
             Times.Never);
@@ -114,7 +114,7 @@ public class DeleteScoreTemplateUseCaseTests
     [Fact]
     public async Task ExecuteAsync_WhenTemplateDoesNotBelongToGame_ReturnsFailure()
     {
-        var (game, _) = CreateGameWithTemplates("Базовий", "Доповнення");
+        var (game, _) = CreateGameWithTemplates("Р‘Р°Р·РѕРІРёР№", "Р”РѕРїРѕРІРЅРµРЅРЅСЏ");
         var request = new DeleteScoreTemplateRequest(game.Id, Guid.NewGuid());
 
         _gameRepositoryMock
@@ -124,7 +124,7 @@ public class DeleteScoreTemplateUseCaseTests
         var result = await _useCase.ExecuteAsync(request);
 
         Assert.False(result.IsSuccess);
-        Assert.Equal("Шаблон підрахунку балів не знайдено.", result.ErrorMessage);
+        Assert.Equal("РЁР°Р±Р»РѕРЅ РїС–РґСЂР°С…СѓРЅРєСѓ Р±Р°Р»С–РІ РЅРµ Р·РЅР°Р№РґРµРЅРѕ.", result.ErrorMessage);
         _matchRepositoryMock.Verify(
             repository => repository.ExistsByScoreTemplateIdAsync(It.IsAny<Guid>()),
             Times.Never);
@@ -134,7 +134,7 @@ public class DeleteScoreTemplateUseCaseTests
     [Fact]
     public async Task ExecuteAsync_WhenGameHasOnlyOneTemplate_ReturnsFailure()
     {
-        var (game, templates) = CreateGameWithTemplates("Єдиний шаблон");
+        var (game, templates) = CreateGameWithTemplates("Р„РґРёРЅРёР№ С€Р°Р±Р»РѕРЅ");
         var onlyTemplate = templates[0];
         var request = new DeleteScoreTemplateRequest(game.Id, onlyTemplate.Id);
 
@@ -146,7 +146,7 @@ public class DeleteScoreTemplateUseCaseTests
 
         Assert.False(result.IsSuccess);
         Assert.Equal(
-            "Неможливо видалити єдиний шаблон гри. Гра повинна мати хоча б один шаблон підрахунку балів.",
+            "РќРµРјРѕР¶Р»РёРІРѕ РІРёРґР°Р»РёС‚Рё С”РґРёРЅРёР№ С€Р°Р±Р»РѕРЅ РіСЂРё. Р“СЂР° РїРѕРІРёРЅРЅР° РјР°С‚Рё С…РѕС‡Р° Р± РѕРґРёРЅ С€Р°Р±Р»РѕРЅ РїС–РґСЂР°С…СѓРЅРєСѓ Р±Р°Р»С–РІ.",
             result.ErrorMessage);
         _matchRepositoryMock.Verify(
             repository => repository.ExistsByScoreTemplateIdAsync(It.IsAny<Guid>()),
@@ -157,7 +157,7 @@ public class DeleteScoreTemplateUseCaseTests
     [Fact]
     public async Task ExecuteAsync_WhenTemplateIsUsedInMatches_ReturnsFailure()
     {
-        var (game, templates) = CreateGameWithTemplates("Базовий", "Турнірний");
+        var (game, templates) = CreateGameWithTemplates("Р‘Р°Р·РѕРІРёР№", "РўСѓСЂРЅС–СЂРЅРёР№");
         var templateInUse = templates[1];
         var request = new DeleteScoreTemplateRequest(game.Id, templateInUse.Id);
 
@@ -172,7 +172,7 @@ public class DeleteScoreTemplateUseCaseTests
 
         Assert.False(result.IsSuccess);
         Assert.Equal(
-            "Неможливо видалити шаблон, оскільки за ним уже створені або зіграні партії.",
+            "РќРµРјРѕР¶Р»РёРІРѕ РІРёРґР°Р»РёС‚Рё С€Р°Р±Р»РѕРЅ, РѕСЃРєС–Р»СЊРєРё Р·Р° РЅРёРј СѓР¶Рµ СЃС‚РІРѕСЂРµРЅС– Р°Р±Рѕ Р·С–РіСЂР°РЅС– РїР°СЂС‚С–С—.",
             result.ErrorMessage);
         _gameRepositoryMock.Verify(repository => repository.UpdateAsync(It.IsAny<DomainGame>()), Times.Never);
     }
@@ -180,13 +180,13 @@ public class DeleteScoreTemplateUseCaseTests
     private static (DomainGame Game, List<DomainScoreTemplate> Templates) CreateGameWithTemplates(
         params string[] templateNames)
     {
-        var game = new DomainGame("Крила", "Опис гри", 1, 5, GameStatus.Active);
+        var game = new DomainGame("РљСЂРёР»Р°", "РћРїРёСЃ РіСЂРё", 1, 5, GameStatus.Active);
         var templates = new List<DomainScoreTemplate>();
 
         foreach (var name in templateNames)
         {
             var template = new DomainScoreTemplate(name);
-            template.AddCriterion(new ScoreCriterion("Очки"));
+            template.AddCriterion(new ScoreCriterion("РћС‡РєРё"));
             game.AddScoreTemplate(template);
             templates.Add(template);
         }

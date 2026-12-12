@@ -38,6 +38,13 @@ public class PostgreSqlDatabaseBackupImporter : IDatabaseBackupImporter
 
         try
         {
+            using var backupFile = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            var validationResult = await ValidateBackupAsync(filePath);
+            if (!validationResult.IsSuccess)
+            {
+                return validationResult;
+            }
+
             var connectionStringBuilder = new NpgsqlConnectionStringBuilder(_connectionString);
             var startInfo = CreateProcessStartInfo(connectionStringBuilder, filePath);
 
@@ -85,6 +92,46 @@ public class PostgreSqlDatabaseBackupImporter : IDatabaseBackupImporter
             _logger.LogError(exception, "An unexpected error occurred while restoring the database backup.");
             return Result.Failure("Не вдалося відновити базу даних із резервної копії.");
         }
+    }
+
+    private async Task<Result> ValidateBackupAsync(string filePath)
+    {
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = _pgRestorePath,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        };
+        startInfo.ArgumentList.Add("--list");
+        startInfo.ArgumentList.Add("--");
+        startInfo.ArgumentList.Add(filePath);
+
+        using var process = new Process { StartInfo = startInfo };
+        if (!process.Start())
+        {
+            return Result.Failure("Не вдалося запустити pg_restore для перевірки резервної копії.");
+        }
+
+        var standardOutputTask = process.StandardOutput.ReadToEndAsync();
+        var standardErrorTask = process.StandardError.ReadToEndAsync();
+        await process.WaitForExitAsync();
+        await Task.WhenAll(standardOutputTask, standardErrorTask);
+
+        if (process.ExitCode != 0)
+        {
+            _logger.LogWarning("The backup archive could not be inspected. pg_restore exit code: {ExitCode}.", process.ExitCode);
+            return Result.Failure("Не вдалося прочитати резервну копію. Перевірте, чи файл не пошкоджений.");
+        }
+
+        if (!BoardyBackupCompatibility.HasRequiredTables(await standardOutputTask))
+        {
+            _logger.LogWarning("The backup archive does not contain the required Boardy tables and data.");
+            return Result.Failure("Несумісна резервна копія. Дані не змінено.");
+        }
+
+        return Result.Success();
     }
 
     private ProcessStartInfo CreateProcessStartInfo(
