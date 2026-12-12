@@ -19,7 +19,7 @@
 
             <Border Style="{StaticResource CardContainerStyle}">
                 <StackPanel>
-                    <TextBlock Text="Створіть резервну копію бази даних у форматі PostgreSQL."
+                    <TextBlock Text="Створіть резервну копію бази даних або відновіть її з копії PostgreSQL."
                                TextAlignment="Center"
                                TextWrapping="Wrap"
                                FontSize="17"
@@ -38,6 +38,12 @@
                             Command="{Binding CreateDatabaseBackupCommand}"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Margin="0,8,0,0"
+                            HorizontalAlignment="Center"/>
+
+                    <Button Content="Відновити базу даних"
+                            Command="{Binding RestoreDatabaseBackupCommand}"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Margin="0,12,0,0"
                             HorizontalAlignment="Center"/>
                 </StackPanel>
             </Border>
