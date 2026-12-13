@@ -49,13 +49,23 @@ namespace Boardy.WPF
         {
             var services = new ServiceCollection();
 
+            string appDataFolder = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "Boardy");
+            Directory.CreateDirectory(appDataFolder);
+
+            string externalConfigPath = Path.Combine(appDataFolder, "appsettings.json");
+
             IConfigurationRoot configuration = new ConfigurationBuilder()
-                .SetBasePath(Directory.GetCurrentDirectory())
-                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+                .SetBasePath(AppContext.BaseDirectory)
+                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
+                .AddJsonFile(externalConfigPath, optional: true, reloadOnChange: false)
                 .Build();
 
             var connectionString = configuration.GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
+            
+
             var pgDumpPath = configuration["Backup:PgDumpPath"] ?? "pg_dump";
             var pgRestorePath = configuration["Backup:PgRestorePath"] ?? "pg_restore";
 
@@ -162,6 +172,12 @@ namespace Boardy.WPF
             services.AddTransient<PrepareNewMatchUseCase>();
 
             ServiceProvider = services.BuildServiceProvider();
+
+            using (var scope = ServiceProvider.CreateScope())
+            {
+                var dbContext = scope.ServiceProvider.GetRequiredService<BoardyDbContext>();
+                dbContext.Database.Migrate();
+            }
 
             base.OnStartup(e);
 
