@@ -57,6 +57,7 @@ namespace Boardy.WPF
             var connectionString = configuration.GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
             var pgDumpPath = configuration["Backup:PgDumpPath"] ?? "pg_dump";
+            var pgRestorePath = configuration["Backup:PgRestorePath"] ?? "pg_restore";
 
             services.AddDbContext<BoardyDbContext>(options =>
             {
@@ -103,7 +104,13 @@ namespace Boardy.WPF
                     connectionString,
                     pgDumpPath,
                     serviceProvider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<PostgreSqlDatabaseBackupExporter>>()));
+            services.AddTransient<IDatabaseBackupImporter>(serviceProvider =>
+                new PostgreSqlDatabaseBackupImporter(
+                    connectionString,
+                    pgRestorePath,
+                    serviceProvider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<PostgreSqlDatabaseBackupImporter>>()));
             services.AddTransient<CreateDatabaseBackupUseCase>();
+            services.AddTransient<RestoreDatabaseBackupUseCase>();
             services.AddTransient<DatabaseBackupViewModel>();
 
             services.AddSingleton<IDialogService, DialogService>();

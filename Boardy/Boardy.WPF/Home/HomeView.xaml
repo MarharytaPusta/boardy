@@ -41,7 +41,7 @@
                     Style="{StaticResource HomeMenuButtonStyle}"
                     Margin="0,0,0,12"/>
 
-            <Button Content="Створити резервну копію"
+            <Button Content="Резервна копія"
                     Command="{Binding NavigateToDatabaseBackupCommand}"
                     Visibility="{Binding IsAdminMode, Converter={StaticResource BoolToVis}}"
                     Style="{StaticResource HomeMenuButtonStyle}"/>
